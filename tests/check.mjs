@@ -50,3 +50,35 @@ for(const suffix of ['','?utm_source=chatgpt.com','index.html']){
  assert.equal((await pending).toString(),page)
 }
 console.log('PASS: simulated offline navigation and cache assets')
+const stats=(daily,t,hard=false)=>run('petStats('+JSON.stringify(daily)+',"'+t+'",'+hard+')');
+const sample={};
+for(let i=1;i<=90;i++){
+ const day=new Date(Date.UTC(2027,0,i)).toISOString().slice(0,10);
+ sample[day]={2:true};
+ const pet=stats(sample,day);
+ assert.equal(pet.run,i);
+ assert.equal(pet.stars,i);
+ if(i===7||i===90)assert.ok(run('world('+JSON.stringify(pet)+',100,"","'+day+'")').includes(i===7?'Exploradora':'Celeste'))
+}
+assert.equal(stats(sample,'2027-04-01').run,90);
+assert.equal(stats(sample,'2027-04-03').best,90);
+assert.equal(stats(sample,'2027-04-03').asleep,false);
+assert.equal(stats(sample,'2027-04-03',true).asleep,true);
+assert.equal(stats(sample,'2027-04-04').life,0);
+sample['2027-04-04']={rest:true};
+assert.equal(stats(sample,'2027-04-04').recover,2);
+sample['2027-04-05']={cost:0,rest:true};
+assert.equal(stats(sample,'2027-04-05').comebacks,1);
+assert.equal(stats(sample,'2027-04-05').life,100);
+const feb={};
+for(let d=1;d<=28;d++)feb['2027-02-'+String(d).padStart(2,'0')]={cost:100};
+feb['2027-02-01'].budget=2800;
+assert.equal(stats(feb,'2027-02-28').wins,0);
+assert.equal(stats(feb,'2027-03-01').stars,58);
+feb['2027-02-03'].cost++;
+assert.equal(stats(feb,'2027-03-01').wins,0);
+delete feb['2027-02-03'];
+assert.equal(stats(feb,'2027-03-01').wins,0);
+run('state.charm=3;state.hard=true;state=validateBackup(state)');
+assert.equal(run('state.hard&&state.charm===3'),true);
+console.log('PASS: 7/90 days, strict mode, recovery, gear and monthly budget')
