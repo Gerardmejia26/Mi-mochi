@@ -1,0 +1,36 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Mochi//Rutinas//ES
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Mochi
+BEGIN:VEVENT
+UID:mochi-v4-plan0@gerardmejia26.github.io
+DTSTAMP:20261219T140000Z
+DTSTART:20261219T180000Z
+DURATION:PT5M
+RRULE:FREQ=DAILY
+SUMMARY:Mochi · Tu rutina de cuidado
+URL:https://gerardmejia26.github.io/Mi-mochi/
+DESCRIPTION:Abre Mochi para registrar tu día.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Mochi · Tu rutina de cuidado
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:mochi-v4-plan1@gerardmejia26.github.io
+DTSTAMP:20261219T140000Z
+DTSTART:20261220T013000Z
+DURATION:PT5M
+RRULE:FREQ=DAILY
+SUMMARY:Mochi · Tu rutina de cuidado
+URL:https://gerardmejia26.github.io/Mi-mochi/
+DESCRIPTION:Abre Mochi para registrar tu día.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Mochi · Tu rutina de cuidado
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -82,3 +82,25 @@ assert.equal(stats(feb,'2027-03-01').wins,0);
 run('state.charm=3;state.hard=true;state=validateBackup(state)');
 assert.equal(run('state.hard&&state.charm===3'),true);
 console.log('PASS: 7/90 days, strict mode, recovery, gear and monthly budget')
+const ics=reload()('calendarText(alarms(),new Date("2026-12-19T14:00Z"),"2026-12-19","https://gerardmejia26.github.io/Mi-mochi/")');
+assert.equal(ics.split('BEGIN:VALARM').length,3);
+assert.doesNotMatch(ics,/Omega|Savyy|gastos|ejercicio|calcio|Vitex/i);
+assert.match(ics,/RRULE:FREQ=DAILY/);
+ctx.crypto=globalThis.crypto;
+delete storage["mi-mochi-atlas-v1"];
+let fresh=reload();
+fresh("routineSave('rest');routineSave('zero')");
+assert.equal(fresh("addSupplement('Prueba <A>', '08:15')"),'');
+assert.ok(fresh("addSupplement('prueba <a>', '08:15')"));
+fresh("routineSave(Object.keys(state.custom)[0])");
+fresh=reload();
+assert.ok(fresh("routine().includes('Ruta de Mochi')&&routine().includes('Prueba &lt;A&gt;')"));
+assert.equal(fresh("routineCount(state.daily[routineDate()])"),3);
+assert.equal(fresh("alarms().length"),3);
+fresh("changePlan();Object.values(state.custom)[0].on=false;applyPlan()");
+fresh=reload();
+assert.equal(fresh("alarms().length"),2);
+assert.ok(fresh("logView().includes('Prueba &lt;A&gt; · 08:15')"));
+assert.ok(fresh("!planned(dayShift(todayISO(),1),{}).some(m=>m.name.startsWith('Prueba'))"));
+assert.equal(fresh("routineCount(state.daily[routineDate()])"),3);
+console.log('PASS add, duplicate, pause, reminder, restore, timeline, route and reload')
