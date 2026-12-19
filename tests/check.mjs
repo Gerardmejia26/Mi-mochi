@@ -104,3 +104,70 @@ assert.ok(fresh("logView().includes('Prueba &lt;A&gt; · 08:15')"));
 assert.ok(fresh("!planned(dayShift(todayISO(),1),{}).some(m=>m.name.startsWith('Prueba'))"));
 assert.equal(fresh("routineCount(state.daily[routineDate()])"),3);
 console.log('PASS add, duplicate, pause, reminder, restore, timeline, route and reload')
+const {pending:due,pushAllowed}=await import('../supabase/functions/mochi/rules.mjs');
+const when=new Date('2027-01-01T01:30:00Z');
+const care={meds:[{time:'13:00',on:true},{time:'20:30',on:true}],daily:{'2026-12-31':{2:true,3:true}}};
+assert.equal(due(care,when),'2026-12-31T20:30');
+care.daily['2026-12-31'][1]=true;
+assert.equal(due(care,when),null);
+care.daily['2026-12-31'][1]=false;
+care.meds[1].on=false;
+assert.equal(due(care,when),null);
+assert.equal(due({daily:care.daily,alerts:{exercise:'20:30',money:'20:30'}},when),null);
+const supp='s_00000000-0000-0000-0000-000000000000';
+care.custom={[supp]:{time:'20:30',on:true,start:'2026-12-30'}};
+assert.equal(due(care,when),'2026-12-31T20:30');
+care.daily['2026-12-31'][supp]=true;
+assert.equal(due(care,when),null);
+const keys={p256dh:'a'.repeat(87),auth:'a'.repeat(22)};
+assert.ok(pushAllowed({endpoint:'https://web.push.apple.com/test',keys}));
+assert.equal(pushAllowed({endpoint:'https://example.com/test',keys}),false);
+let delivered;
+worker.self.registration.showNotification=async(title,msg)=>{delivered={title,...msg}};
+events.push({data:{json:()=>({slot:'2026-12-31T20:30'})},waitUntil:capture});await pending;
+assert.equal(delivered.title,'Mochi');
+assert.match(delivered.body,/suplementos/);
+assert.doesNotMatch(delivered.body,/Savyy|Omega|ejercicio|gastos/i);
+console.log('PASS: iPhone payload, Bogota midnight, active/done, custom and supplements only')
+let version=0,remote=null,available=true;
+function simulation(){
+ const disk=new Map(),client=vm.createContext({...ctx,navigator:{onLine:true,standalone:true},localStorage:{getItem:k=>disk.get(k),setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)},fetch:async(_,opts)=>{
+  if(!available)throw Error('offline');
+  const req=JSON.parse(opts.body);
+  const resp=x=>({ok:true,json:async()=>structuredClone(x)});
+  if(req.action==='claim')return resp({ok:true});
+  if(req.action==='read')return resp({rev:version,data:req.rev===version?undefined:remote});
+  if(req.action==='write'){
+    if(req.rev!==version)return resp({conflict:true});
+    version++;remote=req.data;return resp({rev:version});
+  }throw Error(req.action)
+ }});
+ vm.runInContext(src.replace("const CLOUD_URL='';","const CLOUD_URL='https://example.test';"),client);
+ return stmt=>vm.runInContext(stmt,client)
+}
+const mobile=simulation(),desktop=simulation();
+await mobile("pair('a'.repeat(32))");
+mobile("routineSave('cost',4700);routineSave('1')");
+await mobile("syncNow()");
+await desktop("pair('b'.repeat(32))");
+assert.equal(desktop('state.daily[routineDate()].cost'),4700);
+available=false;
+mobile("routineSave('2')");
+await mobile("syncNow()");
+available=true;
+desktop("routineSave('cost',5250)");
+await desktop('syncNow()');await mobile('syncNow()');await desktop('syncNow()');
+for(const read of [mobile,desktop]){
+ assert.equal(read('state.daily[routineDate()].cost'),5250);
+ assert.equal(read('state.daily[routineDate()][2]'),true);
+ assert.equal(read('state.daily[routineDate()][1]'),true);
+ assert.equal(read('cloudMsg'),'✓ Sincronizado')
+}
+assert.ok(!JSON.stringify(remote).includes(mobile("deviceKey")));
+console.log('PASS: simulated pairing, cloud merge, offline catchup, backup key isolation')
+ctx.window.matchMedia=query=>({matches:query.includes('max-width')});run('appPanel()');
+assert.ok(el('syncInner').innerHTML.includes('Añadir a pantalla de inicio'));
+assert.ok(el('syncInner').innerHTML.includes('Restaurar archivo'));
+assert.ok(!el('syncInner').innerHTML.includes('id="claimBtn"'));
+assert.equal(JSON.parse(fs.readFileSync('manifest.json')).display,'standalone');
+console.log('PASS installation instructions and local-only fallback')
