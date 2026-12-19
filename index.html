@@ -89,7 +89,7 @@ header{height:auto;min-height:64px;flex:none;padding:10px 15px;padding-top:calc(
 .nap .trinket:after{content:'zZ';font-weight:800}
 .mood,.points{bottom:9px;border-radius:15px;background:#fffdf4ed;color:#224931;font-size:11px;padding:5px 9px}
 .mood{left:10px}.points{right:10px}
-.vitals label{flex:1;font-size:12px}.vitals b{float:right}.vitals progress{display:block;margin:6px 0;width:100%;height:9px;accent-color:#d15775}.vitals label+label progress{accent-color:#358666}
+.vitals{gap:19px}.vitals label{flex:1;min-width:0;font-size:12px}.vitals b{float:right;margin-left:4px}.vitals progress{display:block;margin:6px 0;width:100%;height:9px;accent-color:#d15775}.vitals label+label progress{accent-color:#358666}
 .milestones{font-size:13px;padding:7px 0}.milestones span:last-child{color:#825200;background:#ffebae;padding:4px 9px;border-radius:16px;font-weight:bold}
 .habitBox .nextPet{margin:2px 0;font-weight:600}.closet{border-bottom:1px solid #d3ddcf;padding-bottom:4px}
 .charms{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
@@ -385,7 +385,7 @@ function world(p,xp,img,t){
  const words=p.asleep?'Estoy dormido. Una misión de hoy me despierta.':p.recover?'¡Volviste! Vamos de a poquito.':complete?(p.days===90?'¡Noventa días juntas! Encendiste mi cielo.':p.run===7?'¡Una semana juntas! Mira las flores que salieron.':'¡Día completo! Ya llevamos '+p.full+'. ¿Me das una caricia?'):v.rest?'Me gusta cuando hacemos una pausa juntas.':v[2]?'¡Me dieron ganas de saltar contigo!':v.cost!=null?(v.cost===0?'¡Día sin gastos! Ya lo anoté en nuestro mapa.':'Gastos anotados. Gracias por hacer las cuentas conmigo.'):active?'Ya empezamos. ¿Qué te queda fácil ahora?':night?'Antes de dormir, ¿revisamos los gastos de hoy?':p.run?'¡Llevamos '+p.run+(p.run===1?' día':' días')+'! Un paso hoy mantiene nuestra racha.':'¡Hola! Tócame para saludar.';
  const meter=(a,b)=>'<label>'+a+' <b>'+b+'%</b><progress max="100" value="'+b+'"></progress></label>';
  return `<div class="habitat ${night?'night':evening?'dusk':''} ${p.asleep?'nap':''} ${p.days>=90?'sky':p.best>=7?'bloom':''}">
- <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="keyPet" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 13 -13 1 0.2"/></filter></svg>
+ <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="keyPet" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 13 -13 1 0"/></filter></svg>
  <div class="petline"><strong>${name}</strong><span>${phase} · Nv. ${1+Math.floor(xp/100)}</span><button data-rt="pet">Cambiar</button></div>
  <div class="say" aria-live="polite">${words}</div>
  <div class="vista"><i class="orb"></i><i class="cloud"></i><i class="ridge"></i><i class="grass"></i>
