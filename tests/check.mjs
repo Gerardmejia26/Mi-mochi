@@ -175,3 +175,30 @@ events.push({data:{json:()=>({slot:'test'})},waitUntil:capture});await pending;
 assert.match(delivered.body,/Prueba de avisos de suplementos/);
 assert.doesNotMatch(delivered.body,/Es hora/);
 console.log('PASS manual push test distinct from real reminders')
+
+run("state=validateBackup(initial());todayISO=()=> '2027-01-10';quickDate=todayISO()");
+assert.equal(run("pushPlan(quickDate).plan.join(',')"),'10,10,12,9');
+run("savePush(quickDate,'set',10,0);savePush(quickDate,'set',10,0);state=validateBackup(JSON.parse(JSON.stringify(state)))");
+assert.equal(run("state.daily[quickDate].push.reps.length"),1);
+assert.equal(run("routineRecord(quickDate,'training').status"),'partial');
+assert.equal(run("routineCount(state.daily[quickDate])"),0);
+run("savePush(quickDate,'undo');[10,10,12,9].forEach((n,i)=>savePush(quickDate,'set',n,i));savePush(quickDate,'easy')");
+assert.equal(run("routineCount(state.daily[quickDate])"),1);
+assert.equal(run("pushSum(pushPlan('2027-01-12').plan)"),43);
+run("savePush(quickDate,'edit');savePush(quickDate,'hard');state=validateBackup(state)");
+assert.equal(run("routineCount(state.daily[quickDate])"),1);
+assert.equal(run("pushSum(pushPlan('2027-01-12').plan)"),36);
+run("todayISO=()=> '2027-01-11';quickDate=todayISO();savePush(quickDate,'set',10,0)");
+assert.ok(run("!state.daily[quickDate]&&routine().includes('Registrar descanso')"));
+run("todayISO=()=> '2027-01-12';quickDate=todayISO();savePush(quickDate,'set',6,0);savePush(quickDate,'same')");
+assert.ok(run("routine().includes('6 flexiones')&&pushSum(pushPlan('2027-01-14').plan)<36"));
+assert.ok(run(`(()=>{
+ state=validateBackup(initial());
+ for(let i=0;i<45;i++){
+ const d=dayShift('2027-01-01',2*i),p=pushPlan(d);
+ if(Math.max(...p.plan)>15||pushSum(p.plan)>100)return false;
+ state.daily[d]={push:{...p,reps:p.plan,feel:'easy'},2:true}
+ }
+ return pushSum(pushPlan('2027-04-05').plan)===100
+})()`));
+console.log('PASS push-up sets, reload, edits, effort, recovery, partial session and cap')
