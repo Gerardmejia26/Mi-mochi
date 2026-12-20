@@ -219,6 +219,34 @@ body>header{padding-inline:10px;gap:7px}
 .restControls button{min-height:44px;font-size:13px}.restControls button:last-child{background:var(--pine);color:white}
 .pushCard [hidden]{display:none!important}
 @media(max-width:390px){.restControls b{width:100%;text-align:center}.restControls button{flex:1}}
+.roundWeek{background:#191b20;border-radius:22px;padding:14px;margin:12px 0;color:#fafafa;font-variant-numeric:tabular-nums}
+.roundWeek nav{display:flex;gap:5px;overflow:auto;padding-bottom:6px}
+.roundWeek nav button,.roundWeek>button{flex:1;background:#31343a;color:#ddd;border:none;font-size:13px;min-height:40px;white-space:nowrap;padding:8px}
+.roundWeek nav button[aria-pressed=true]{background:#f7f7f6;color:#18191b}
+.roundDay{margin-top:12px;padding:15px;border-radius:16px;background:#282a30}
+.liveDay{box-shadow:inset 0 0 0 1px #81d3b5}
+.roundTitle,.roundMeta{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap}
+.roundTitle{font-size:21px;letter-spacing:-.6px;margin-bottom:12px}
+.roundTitle span,.roundMeta,.roundWeek>p,.resultLine{font-size:12px;color:#c2c6cc;letter-spacing:0;line-height:1.55}
+.roundMeta,.resultLine{margin-top:9px}.roundWeek>p{margin:12px 2px 1px}
+.liveDay .roundTitle span{color:#a5f3d5}
+.roundWeek .pushCard{margin:0;padding:0;border:none;background:none}
+.roundPreview,.roundWeek .sets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.roundPreview>div,.roundWeek .sets>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:66px;background:#233747;color:white;border:none;padding:6px 0;border-radius:9px}
+.roundPreview b,.roundWeek .sets b{font:750 21px/1.15 system-ui;margin:0;letter-spacing:-.7px;white-space:nowrap}
+.roundWeek .sets small,.roundPreview span{font-size:12px;color:#cad4df;font-weight:500}
+.roundPreview>div:last-child,.roundWeek .sets>button:last-child:not(.past){background:#503a2c;color:#ffad51}
+.roundWeek .sets .now:enabled{outline:2px solid #a1ebcd;outline-offset:1px}
+.roundPreview .recorded,.roundPreview .recorded:last-child,.roundWeek .sets .past{background:#194c40;color:#baf9db}
+.roundWeek .sets .past b{font-size:16px}
+.roundWeek progress{display:block;width:100%;margin:9px 0 12px;accent-color:#79d8b6;height:8px}
+.roundWeek .restBox,.roundWeek button{color:#163d32}
+.roundWeek .pushCard summary,.roundWeek .pushCard>small{color:#c7e8dc}
+.roundWeek .pushCard details{border-color:#495259}
+.roundWeek .pushCard button:not(.sets button){font-size:13px}
+.roundWeek .pushCard form button,.roundWeek .restControls button:last-child{color:white}
+.roundWeek .pushTop,.roundWeek .restPick{font-size:13px}
+@media(max-width:440px){.roundWeek{padding:10px;margin-inline:-6px}.roundDay{padding:11px}.roundWeek .sets,.roundPreview{gap:5px}.roundWeek .sets b,.roundPreview b{font-size:18px}.roundWeek .sets .past b{font-size:14px}.roundWeek nav button{font-size:12px;padding:6px}}
 </style></head>
 <body>
 <noscript><div class="noscript"><strong>ATLAS necesita JavaScript.</strong> Esta vista previa no ejecuta el calendario. Abre el enlace web de ATLAS en Safari o Chrome para utilizarlo.</div></noscript>
@@ -685,7 +713,8 @@ function restMessage(p,waiting){
 }
 function restPanel(d,p){
  if(d!==todayISO()||p.feel||p.reps.length===p.plan.length)return '';
- if(!p.until)return '<label class="restPick">Descanso entre series<select data-seconds>'+restOptions().map(s=>'<option value="'+s+'" '+(s===(state.restSeconds||90)?'selected':'')+'>'+clockText(s)+'</option>').join('')+'</select></label>';
+ if(!p.until&&p.reps.length&&p.five)return '<p>'+p.seconds+' s de descanso entre rondas</p>';
+ if(!p.until)return '<label class="restPick">Descanso entre series<select data-seconds>'+restOptions().map(s=>'<option value="'+s+'" '+(s===(p.seconds||state.restSeconds||90)?'selected':'')+'>'+clockText(s)+'</option>').join('')+'</select></label>';
  const s=remaining(p);
  return '<div class="restBox" data-clock="'+p.until+'"><div class="restLine"><img alt="" src="./mochi-180.png"><strong role="status">'+restMessage(p,s)+'</strong></div><div class="restControls" '+(s?'':'hidden')+'><b role="timer" aria-label="Descanso restante">'+clockText(s)+'</b><button data-longer>+30 s</button><button data-skip>Empezar ya</button></div></div>'
 }
@@ -739,26 +768,59 @@ function pushValid(n){return Number.isInteger(n)&&n>=1&&n<=100}
 function readPush(p){
  if(!p||!Array.isArray(p.plan)||!Array.isArray(p.reps)||!p.plan.length||p.plan.length>10||p.reps.length>p.plan.length||!p.plan.every(pushValid)||!p.reps.every(pushValid)||pushSum(p.plan)>100||!p.reps.length)return null;
  const timer=Number.isSafeInteger(p.until)&&p.until>0&&p.until<=Date.now()+900000&&!p.feel&&p.reps.length<p.plan.length?{until:p.until}:{};
- return {...timer,plan:p.plan.slice(),reps:p.reps.slice(),feel:['easy','same','hard'].includes(p.feel)?p.feel:''}
+ const format=p.five===true&&p.plan.length===5?{five:true,seconds:restOptions().includes(p.seconds)?p.seconds:60}:{};
+ return {...format,...timer,plan:p.plan.slice(),reps:p.reps.slice(),feel:['easy','same','hard'].includes(p.feel)?p.feel:''}
+}
+function programDays(d){
+ return Object.keys(state.daily).filter(k=>k<=d&&state.daily[k].push?.five).sort()
+}
+function weekGoal(index){
+ return [[10,12,7,7,9],[10,12,8,8,12],[11,15,9,9,13],[14,14,10,10,15],[14,16,12,12,17],[16,17,14,14,20],[14,18,14,14,20],[20,25,15,15,25],[22,30,20,20,28]][Math.min(index,6+index%3)]
+}
+function dayRest(index){return state.restSeconds||(index<3?60:[60,90,120][index%3])}
+function fivePlan(index,prev){
+ const max=state.pushMax||30,weights=weekGoal(index);
+ let total=Math.min(100,index>=9?100:pushSum(weights),Math.round(max*1.5)+index*8);
+ if(prev){
+  const actual=pushSum(prev.reps),goal=pushSum(prev.plan);
+  const limit=actual<goal||prev.feel==='hard'?Math.floor(.9*Math.min(actual,goal)):goal+(prev.feel==='easy'?5:0);
+  total=Math.min(total,limit)
+ }
+ const cap=Math.max(1,Math.floor(max*.85));
+ total=Math.max(5,Math.min(total,cap*5));
+ const plan=weights.map(()=>1);
+ for(let n=5;n<total;n++){
+  const scores=weights.map((w,j)=>plan[j]>=cap?-Infinity:w*total/pushSum(weights)-plan[j]);
+  plan[scores.indexOf(Math.max(...scores))]++
+ }
+ return {five:true,seconds:dayRest(index),plan,reps:[],feel:''}
 }
 function pushPlan(d){
- const max=state.pushMax||30,cap=Math.max(1,Math.floor(max/2));
- const history=Object.keys(state.daily).filter(k=>k<d&&state.daily[k].push?.reps.length).sort();
- const last=history.at(-1),prev=state.daily[last]?.push;
- let total=Math.min(41,Math.round(max*41/30));
- if(prev){
-  const done=pushSum(prev.reps),target=pushSum(prev.plan);
-  total=done<target||prev.feel==='hard'?Math.floor(.9*Math.min(done,target)):target+(prev.feel==='easy'?2:0);
-  if(dayShift(last,14)<d)total=Math.min(total,Math.round(max*41/30),41)
+ const days=programDays(d).filter(k=>k<d),last=days.at(-1);
+ const prev=state.daily[last]?.push;
+ if(prev&&dayShift(last,14)<d)return fivePlan(0);
+ return fivePlan(days.length,prev)
+}
+let selectedWeek=null;
+function workoutWeek(d,r,card){
+ const days=programDays(d),idx=days.length-(r.push?.five?1:0),current=Math.floor(idx/3);
+ const last=Math.max(2,current+(idx%3===2&&r.push?.feel?1:0)),week=selectedWeek===null?current:Math.min(selectedWeek,last);
+ const ready=!r.rest&&!r[2]&&!state.daily[dayShift(d,-1)]?.push&&!r.push;
+ let total=0,closed=0,rows='';
+ for(let j=0;j<3;j++){
+  const k=week*3+j,date=days[k],saved=state.daily[date]?.push;
+  const active=k===idx&&(r.push?.five||ready);
+  const p=saved||(k===days.length&&(!r.push||r.push.feel)?pushPlan(dayShift(d,r.push?1:0)):fivePlan(k));
+  const count=pushSum(p.reps),goal=pushSum(p.plan);
+  total+=count;if(p.feel)closed++;
+  const status=date?(date===d&&d===todayISO()?'Hoy':date.slice(8)+'/'+date.slice(5,7))+(p.feel?(p.reps.length===5?' · ✓':' · Parcial'):date===todayISO()?' · En curso':' · Parcial'):active?(d===todayISO()?'Hoy':'Disponible'):k===days.length?'Siguiente':'Previsto';
+  const tiles=p.plan.map((n,i)=>'<div class="'+(i<p.reps.length?'recorded':'')+'"><b>'+(i<p.reps.length?p.reps[i]:n+(i===4?'+':''))+'</b><span>R'+(i+1)+'</span></div>').join('');
+  rows+='<article class="roundDay '+(active?'liveDay':'')+'"><div class="roundTitle"><b>Día '+(j+1)+'</b><span>'+status+'</span></div>'+
+  (active?card:'<div class="roundPreview">'+tiles+'</div><div class="roundMeta"><span>'+p.seconds+' s de descanso</span><b>'+(date?count+' / ':'')+goal+' reps</b></div>'+(date?'<progress value="'+count+'" max="'+goal+'"></progress>':''))+
+  (date?'<div class="resultLine">Plan · '+p.plan.join(' · ')+'<br>Hechas · '+p.reps.join(' · ')+'</div>':'')+'</article>'
  }
- total=Math.max(1,Math.min(100,10*cap,total));
- const count=Math.min(total,Math.max(4,Math.ceil(total/cap)));
- const plan=Array(count).fill(Math.floor(total/count));
- const offset=history.length%count;
- for(let j=0;j<total%count;j++)plan[(j+2+offset)%count]++;
- const a=(2+offset)%count,b=(3+offset)%count;
- if(plan[a]<cap&&plan[b]>1){plan[a]++;plan[b]--}
- return {plan,reps:[],feel:''}
+ return '<div class="roundWeek"><nav aria-label="Semanas del reto">'+Array.from({length:last+1},(_,j)=>'<button data-week="'+j+'" aria-pressed="'+(week===j)+'">Semana '+(j+1)+'</button>').join('')+'</nav><div class="roundMeta"><b>'+total+' flexiones</b><span>'+closed+' de 3 sesiones cerradas</span></div>'+rows+
+ '<p>El + indica que puedes anotar más con «Otra cantidad». Los días previstos se ajustan según tus registros. Cada semana del reto agrupa tres entrenamientos.</p>'+(week!==current?'<button data-week="'+current+'">Volver a mi semana</button>':'')+'</div>'
 }
 function pushText(p){return pushSum(p.reps)+' flexiones · '+p.reps.join(' + ')+(p.feel?'':' · en curso')}
 function setTiles(p,waiting){
@@ -767,7 +829,7 @@ function setTiles(p,waiting){
   const done=j<i,active=j===i&&!p.feel,count=done?p.reps[j]:n;
   const label='Serie '+(j+1)+' · '+count+(count===1?' flexión':' flexiones');
   return '<button type="button" class="'+(done?'past':active?'now':'')+'" '+(active?'data-tapset="'+n+'" ':'')+(!active||waiting?'disabled ':'')+
-   'aria-label="'+(done?'Completada · ':active?'Registrar · ':'Pendiente · ')+label+'"><small>S'+(j+1)+'</small><b>'+(done?'✓ <s>'+count+'</s>':count)+'</b></button>'
+   'aria-label="'+(done?'Completada · ':active?'Registrar · ':'Pendiente · ')+label+'"><b>'+(done?'✓ <s>'+count+'</s>':count+(p.five&&j===4?'+':''))+'</b><small>'+(p.five?'R':'S')+(j+1)+'</small></button>'
  }).join('')
 }
 function pushView(d,r,task){
@@ -776,17 +838,18 @@ function pushView(d,r,task){
  const best=Object.entries(state.daily).reduce((v,[k,row])=>k<=d&&row.push?.feel?Math.max(v,pushSum(row.push.reps)):v,0);
  const settings=!i?'<details><summary>Máximo en una serie · '+(state.pushMax||30)+'</summary><form data-maxpush><label>Flexiones seguidas<input type="number" inputmode="numeric" required min="1" max="100" value="'+(state.pushMax||30)+'"></label><button>Actualizar</button></form></details>':'';
  let html='<section class="push"><div class="groupTitle"><b><em>02</em> Reto de flexiones</b><small>Meta · 100 en total</small></div>';
- if(r.rest||r[2]&&!r.push)return html+task(r.rest?'rest':2,r.rest?'Descanso previsto':'Otro ejercicio registrado',true)+'</section>';
- if(recovery)return html+'<p>Ayer trabajaste las flexiones. Hoy toca recuperar. La próxima propuesta suma '+target+' en series de '+p.plan.join(' · ')+'.</p>'+task('rest','Registrar descanso',false)+'</section>';
- html+='<div class="pushCard"><div class="pushTop"><b>'+(p.feel?'Sesión registrada':i<p.plan.length?'Serie '+(i+1)+' de '+p.plan.length:'Series registradas')+'</b><span>'+done+' / '+target+' hoy</span></div>'+
+ if(r.rest||r[2]&&!r.push)return html+task(r.rest?'rest':2,r.rest?'Descanso previsto':'Otro ejercicio registrado',true)+workoutWeek(d,r,'')+'</section>';
+ if(recovery)return html+'<p>Ayer trabajaste las flexiones. Hoy toca recuperar. La próxima propuesta suma '+target+' en series de '+p.plan.join(' · ')+'.</p>'+task('rest','Registrar descanso',false)+workoutWeek(d,r,'')+'</section>';
+ const head=html;html='<div class="pushCard"><div class="pushTop"><b>'+(p.feel?'Sesión registrada':i<p.plan.length?'Ronda '+(i+1)+' de '+p.plan.length:'Series registradas')+'</b><span>'+done+' / '+target+' hoy</span></div>'+
  '<progress max="'+target+'" value="'+done+'"></progress><div class="sets">'+setTiles(p,d===todayISO()&&remaining(p)>0)+'</div>';
  if(p.feel)html+='<p>'+(done>=100?'¡Llegaste a 100! ': '¡Buen trabajo! ')+done+' flexiones. Mañana toca recuperar.</p><p>Próxima sesión · '+pushPlan(dayShift(d,1)).plan.join(' · ')+'</p><button data-push="edit">Editar sesión</button>';
  else{
- if(i<p.plan.length)html+=restPanel(d,p)+'<div '+(remaining(p)&&d===todayISO()?'hidden ':'')+'data-setpush="'+i+'"><p>Toca S'+(i+1)+' para registrar '+p.plan[i]+(p.plan[i]===1?' flexión.':' flexiones.')+'</p><details><summary>Otra cantidad</summary><form><label>Repeticiones hechas<input required type="number" min="1" max="100" inputmode="numeric" placeholder="Ej. '+p.plan[i]+'"></label><button>Guardar S'+(i+1)+'</button></form></details></div>';
+ if(i<p.plan.length)html+=restPanel(d,p)+'<div '+(remaining(p)&&d===todayISO()?'hidden ':'')+'data-setpush="'+i+'"><p>Toca '+(p.five?'R':'S')+(i+1)+' para registrar '+p.plan[i]+(p.plan[i]===1?' flexión.':' flexiones.')+'</p><details><summary>Otra cantidad</summary><form><label>Repeticiones hechas<input required type="number" min="1" max="100" inputmode="numeric" placeholder="Ej. '+p.plan[i]+'"></label><button>Guardar '+(p.five?'R':'S')+(i+1)+'</button></form></details></div>';
  if(i)html+='<button data-push="undo">Deshacer última serie</button><p><b>Cerrar sesión · ¿Cómo te fue?</b></p><div class="effort"><button data-push="easy">Fácil</button><button data-push="same">Justo</button><button data-push="hard">Difícil</button></div><small>Al elegir, guardas el entrenamiento y ganas 10 XP, incluso si terminaste antes.</small>';
  html+='<p>Descansa entre series. Siéntete libre de hacer menos. Para si hay dolor o pierdes la técnica.</p>'
  }
- return html+'<p><b>Récord por sesión · '+best+' / 100</b></p></div>'+settings+(!i?'<div class="choice">'+task('rest','Descanso previsto',false)+task(2,'Otro ejercicio',false)+'</div>':'')+'</section>'
+ html+='<p><b>Récord por sesión · '+best+' / 100</b></p></div>';
+ return head+(p.five?workoutWeek(d,r,html):html+workoutWeek(d,r,''))+settings+(!i?'<div class="choice">'+task('rest','Descanso previsto',false)+task(2,'Otro ejercicio',false)+'</div>':'')+'</section>'
 }
 function savePush(d,action,value,index){
  if(d!==routineDate()||d>todayISO()||loadingProblem)return;
@@ -802,7 +865,7 @@ function savePush(d,action,value,index){
  else if(['easy','same','hard'].includes(action)&&p.reps.length)p.feel=action;
  else return;
  delete p.until;
- if(action==='set'&&d===todayISO()&&p.reps.length<p.plan.length)p.until=Date.now()+(state.restSeconds||90)*1000;
+ if(action==='set'&&d===todayISO()&&p.reps.length<p.plan.length)p.until=Date.now()+(p.seconds||state.restSeconds||90)*1000;
  state.daily[d]=r;
  if(p.reps.length)r.push=p;else delete r.push;
  if(p.feel||action==='edit'){routineSave('2');return}
@@ -811,6 +874,13 @@ function savePush(d,action,value,index){
  if(storageOK&&action==='set')toast('¡Serie guardada! · '+pushSum(p.reps)+' flexiones')
 }
 function bindPush(root){
+ root.querySelectorAll('[data-week]').forEach(btn=>btn.onclick=()=>{
+ const d=routineDate(),idx=programDays(d).length-(state.daily[d]?.push?.five?1:0);
+ selectedWeek=Number(btn.dataset.week)===Math.floor(idx/3)?null:Number(btn.dataset.week);
+ rerenderQuick()
+ });
+ const activeWeek=root.querySelector('[data-week][aria-pressed=true]');
+ if(activeWeek&&activeWeek.parentElement.scrollWidth>activeWeek.parentElement.clientWidth)activeWeek.parentElement.scrollLeft=activeWeek.offsetLeft-activeWeek.parentElement.offsetLeft-70;
  const d=routineDate(),f=root.querySelector('[data-setpush]'),m=root.querySelector('[data-maxpush]');
  const select=root.querySelector('[data-seconds]'),box=root.querySelector('[data-clock]');
  if(select)select.onchange=()=>{const s=Number(select.value);if(restOptions().includes(s)){state.restSeconds=s;persist()}};

@@ -177,17 +177,17 @@ assert.doesNotMatch(delivered.body,/Es hora/);
 console.log('PASS manual push test distinct from real reminders')
 
 run("state=validateBackup(initial());todayISO=()=> '2027-01-10';quickDate=todayISO()");
-assert.equal(run("pushPlan(quickDate).plan.join(',')"),'10,10,12,9');
+assert.equal(run("pushPlan(quickDate).plan.join(',')"),'10,12,7,7,9');
 run("savePush(quickDate,'set',10,0);savePush(quickDate,'set',10,0);state=validateBackup(JSON.parse(JSON.stringify(state)))");
 assert.equal(run("state.daily[quickDate].push.reps.length"),1);
 assert.equal(run("routineRecord(quickDate,'training').status"),'partial');
 assert.equal(run("routineCount(state.daily[quickDate])"),0);
-run("savePush(quickDate,'undo');[10,10,12,9].forEach((n,i)=>savePush(quickDate,'set',n,i));savePush(quickDate,'easy')");
+run("savePush(quickDate,'undo');[10,12,7,7,9].forEach((n,i)=>savePush(quickDate,'set',n,i));savePush(quickDate,'easy')");
 assert.equal(run("routineCount(state.daily[quickDate])"),1);
-assert.equal(run("pushSum(pushPlan('2027-01-12').plan)"),43);
+assert.equal(run("pushSum(pushPlan('2027-01-12').plan)"),50);
 run("savePush(quickDate,'edit');savePush(quickDate,'hard');state=validateBackup(state)");
 assert.equal(run("routineCount(state.daily[quickDate])"),1);
-assert.equal(run("pushSum(pushPlan('2027-01-12').plan)"),36);
+assert.equal(run("pushSum(pushPlan('2027-01-12').plan)"),40);
 run("todayISO=()=> '2027-01-11';quickDate=todayISO();savePush(quickDate,'set',10,0)");
 assert.ok(run("!state.daily[quickDate]&&routine().includes('Registrar descanso')"));
 run("todayISO=()=> '2027-01-12';quickDate=todayISO();savePush(quickDate,'set',6,0);savePush(quickDate,'same')");
@@ -196,7 +196,7 @@ assert.ok(run(`(()=>{
  state=validateBackup(initial());
  for(let i=0;i<45;i++){
  const d=dayShift('2027-01-01',2*i),p=pushPlan(d);
- if(Math.max(...p.plan)>15||pushSum(p.plan)>100)return false;
+ if(p.plan.length!==5||Math.max(...p.plan)>25||pushSum(p.plan)>100)return false;
  state.daily[d]={push:{...p,reps:p.plan,feel:'easy'},2:true}
  }
  return pushSum(pushPlan('2027-04-05').plan)===100
@@ -204,12 +204,12 @@ assert.ok(run(`(()=>{
 console.log('PASS push-up sets, reload, edits, effort, recovery, partial session and cap')
 
 run("state=validateBackup(initial());todayISO=()=> '2027-02-01';quickDate=todayISO();savePush(quickDate,'set',10,0);state=validateBackup(JSON.parse(JSON.stringify(state)))");
-assert.ok(run("remaining(state.daily[quickDate].push)===90&&routine().includes('hidden data-setpush')"));
+assert.ok(run("remaining(state.daily[quickDate].push)===60&&routine().includes('hidden data-setpush')"));
 assert.equal(run("clockText(90)"),'1:30');
 run("changeRest(quickDate,state.daily[quickDate].push.until,true)");
-assert.equal(run('remaining(state.daily[quickDate].push)'),120);
+assert.equal(run('remaining(state.daily[quickDate].push)'),90);
 run("changeRest(quickDate,state.daily[quickDate].push.until,false)");
-assert.ok(run("!remaining(state.daily[quickDate].push)&&routine().includes('empezar la serie 2 · 10 flexiones')"));
+assert.ok(run("!remaining(state.daily[quickDate].push)&&routine().includes('empezar la serie 2 · 12 flexiones')"));
 run("state.restSeconds=60;savePush(quickDate,'set',10,1)");
 assert.equal(run('remaining(state.daily[quickDate].push)'),60);
 assert.ok(run(`(()=>{
@@ -223,12 +223,12 @@ assert.ok(run(`(()=>{
   Date.now=()=>p.until-700;tickRest();
   if(clock.textContent!=='0:01'||!form.hidden)return false;
   Date.now=()=>p.until+100;tickRest();tickRest();
-  return count===1&&line.hidden&&!form.hidden&&msg.textContent.includes('serie 3 · 12 flexiones')
+  return count===1&&line.hidden&&!form.hidden&&msg.textContent.includes('serie 3 · 7 flexiones')
  }finally{document.querySelectorAll=find;Date.now=at;toast=notify}
 })()`));
 run("savePush(quickDate,'undo')");
 assert.ok(run("!state.daily[quickDate].push.until"));
-run("savePush(quickDate,'set',10,1);savePush(quickDate,'set',12,2);savePush(quickDate,'set',9,3)");
+run("savePush(quickDate,'set',10,1);savePush(quickDate,'set',12,2);savePush(quickDate,'set',9,3);savePush(quickDate,'set',9,4)");
 assert.ok(run("!state.daily[quickDate].push.until&&!routine().includes('data-clock=')"));
 run("savePush(quickDate,'undo');savePush(quickDate,'undo');savePush(quickDate,'set',12,2);savePush(quickDate,'hard')");
 assert.ok(run("!state.daily[quickDate].push.until&&routineCount(state.daily[quickDate])===1"));
@@ -247,7 +247,7 @@ assert.ok(run(`(()=>{
  first.tap.onclick();first.tap.onclick();
  const session=state.daily[d].push;
  if(session.reps.join()!=='10'||!remaining(session)||!routine().includes('✓ <s>10</s>'))return false;
- const second=buttons(1,10);
+ const second=buttons(1,12);
  second.tap.onclick();
  if(session.reps.length!==1)return false;
  changeRest(d,session.until,false);
@@ -255,6 +255,27 @@ assert.ok(run(`(()=>{
  second.form.onsubmit({preventDefault(){}});
  if(session.reps.join()!=='10,7'||!routine().includes('✓ <s>7</s>')||!remaining(session))return false;
  savePush(d,'undo');
- return session.reps.join()==='10'&&routine().includes('data-tapset="10" aria-label="Registrar · Serie 2')
+ return session.reps.join()==='10'&&routine().includes('data-tapset="12" aria-label="Registrar · Serie 2')
 })()`));
 console.log('PASS one-tap sets, duplicate guard, rest lock, manual amount and undo')
+
+assert.ok(run(`(()=>{
+ state=validateBackup(initial());selectedWeek=null;
+ const old=readPush({plan:[10,10,12,9],reps:[10,9],feel:'same'});
+ if(old.five||old.plan.length!==4)return false;
+ state.daily['2027-03-30']={push:old,2:true};
+ const start='2027-04-01';
+ for(let j=0;j<4;j++){
+  const d=dayShift(start,2*j);todayISO=()=>d;quickDate=d;
+  const p=pushPlan(d);
+  if(p.plan.length!==5||!routine().includes('Día '+(1+j%3)))return false;
+  if(!j&&(!routine().includes('9+</b>')||!routine().includes('13+</b>')))return false;
+  p.plan.forEach((n,i)=>savePush(d,'set',n,i));
+  savePush(d,'easy');state=validateBackup(JSON.parse(JSON.stringify(state)));
+  if(!state.daily[d].push.five||!routine().includes('Hechas · '+p.plan.join(' · ')))return false
+ }
+ if(!routine().includes('data-week="1" aria-pressed="true"'))return false;
+ selectedWeek=0;
+ return routine().includes('3 de 3 sesiones cerradas')&&routine().includes('150 flexiones')&&!routine().includes('data-tapset=')
+})()`));
+console.log('PASS week navigation, five rounds, actual totals, rollover and legacy data')
