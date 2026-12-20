@@ -329,3 +329,27 @@ assert.ok(run(`(()=>{
  return !!state.daily[d][2]&&routineCount(state.daily[d])===1&&!cleanActivity({type:'bad'})&&!cleanActivity({type:'lift',minutes:-1})
 })()`));
 console.log('PASS training collapse, free activity, backup, merge, XP, undo and independent reps')
+
+assert.ok(run(`(()=>{
+ state=validateBackup(initial());
+ const t='2027-01-03';todayISO=()=>t;quickDate=t;
+ let s=reportData('week',t,t);
+ if(s.active||s.rate||!reportMarkup('month',t,t).includes('Enero 2027'))return false;
+ state.daily={
+ '2026-12-30':{push:{reps:[5,5],plan:[5,5],feel:'easy'},2:true,0:true,plan:['0'],goal:3,cost:0},
+ '2027-01-01':{budget:50000,free:{type:'other',name:'<yoga>',minutes:18},cost:4500,plan:[],goal:2},
+ '2027-01-03':{push:{reps:[8,9],plan:[8,9,7],feel:''}},
+ '2027-01-04':{cost:80000}
+ };
+ s=reportData('week',t,t);
+ if(s.start!=='2026-12-28'||s.full!==2||s.elapsed!==5||s.active!==3||s.rate!==60||s.xp!==50)return false;
+ if(s.best!==17||s.record!==17||s.reps!==27||s.minutes!==18||s.logged!==2||s.zero!==1||s.spent!==4500)return false;
+ if(s.planned!==3||s.taken!==1||s.work!==3||s.days[6].shade!=='low')return false;
+ if(!reportMarkup('month',t,t).includes('50.000 COP')||!reportMarkup('year',t,t).includes('data-monthview'))return false;
+ if(!reportDetail('2027-01-01').includes('&lt;yoga&gt;')||!reportDetail('2026-12-30').includes('sin gastos'))return false;
+ if(!companionLines(t)[0].includes('10 a 17')||!routine().includes('Nuevo récord'))return false;
+ if(!petGreeting({recover:2},t,9,'').includes('2 misiones'))return false;
+ if(reportData('year','2026-12-30',t).elapsed!==2)return false;
+ return reportData('month','2027-02-02','2027-02-28').days.length===28
+})()`));
+console.log('PASS progress summaries, year rollover, rest vs unlogged, real records and reunion')

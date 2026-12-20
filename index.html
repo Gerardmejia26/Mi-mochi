@@ -293,10 +293,55 @@ body>header{padding-inline:10px;gap:7px}
 .sportGrid input:focus-visible+span{outline:2px solid #226457}
 .freeForm>label input,.freeForm button{min-height:44px;border:1px solid #dbe5da;border-radius:11px;margin-top:5px}
 .freeForm .primary{background:#064c3c;color:white}.freeDone{padding:12px;border-radius:12px;overflow-wrap:anywhere}
+#progressBtn{background:#e9f3ea;border:1px solid #d2e3d6;color:#134939;border-radius:22px;font-weight:650}
+#report{width:min(620px,96vw);max-width:96vw;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;border:0;border-radius:26px;padding:0 22px 24px;color:#163e33;background:#f7f7f1;box-shadow:0 24px 90px #061e2140;font:15px/1.45 var(--font)}
+#report::backdrop{background:#1027228c;backdrop-filter:blur(5px)}
+.reportHead,.reportDate,.reportHero,.reportQuote,.reportTabs,.keyRow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.reportHead{position:sticky;top:0;z-index:2;background:#f7f7f1;padding:17px 0 12px}
+.reportHead h2{margin:0;font:32px Georgia,serif;letter-spacing:-1px}
+#report button{border:none;border-radius:12px;font-size:14px;min-height:40px;color:inherit}
+#report button:disabled{opacity:.45}#reportExit{width:42px;font-size:24px!important}
+.reportTabs{background:#e6ece4;border-radius:15px;padding:4px;gap:3px}
+.reportTabs button{flex:1;background:none}
+.reportTabs button[aria-pressed=true]{background:white;box-shadow:0 2px 4px #24341612}
+.reportDate{margin:10px 0}.reportDate button{width:43px;font-size:22px!important}
+.reportHero{background:radial-gradient(circle at 82% 130%,#397d65,transparent 55%),#064c3c;color:white;border-radius:20px;padding:20px;font-variant-numeric:tabular-nums;font-size:14px}
+.reportHero b{display:block;font:44px/1 Georgia,serif}.reportHero span{font-size:12px;color:#d1ead7}
+.reportQuote{justify-content:start;font-size:14px;margin:16px 0}
+.reportQuote img{width:46px;border-radius:15px}
+.reportGrid,.dayTiles,.yearTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.reportGrid>div,.reportCalendar,.allTime{background:#fffefa;border-radius:16px;padding:15px;border:1px solid #e0e6dd}
+.reportGrid strong,.yearTiles strong{display:block;font-size:21px;letter-spacing:-.6px;overflow-wrap:anywhere}
+.reportGrid span,#report small,.readDay,.keyRow{font-size:12px;color:#4c675c}
+.reportGrid small{font-weight:650}.reportGrid span{display:block}
+.reportCalendar,.allTime{margin:12px 0}.allTime h3{font:22px Georgia,serif;margin:0 0 6px}
+.dayTiles{grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:5px;font-size:12px}
+#report .dayTiles button{padding:0;min-height:34px;background:#edf0eb;border-radius:9px}
+#report .dayTiles .off{background:transparent}#report .dayTiles .low{background:#d7efcd}
+#report .dayTiles .mid{background:#9ed3b4}#report .dayTiles .full{background:#075640;color:white}
+#report .dayTiles [aria-pressed=true]{outline:2px solid #c26c2a;outline-offset:1px}
+.keyRow{justify-content:center;margin:13px 0;flex-wrap:wrap}
+.keyRow span:before{content:'';display:inline-block;background:#edf0eb;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.keyRow span:nth-child(2):before{background:#9ed3b4}.keyRow span:last-child:before{background:#075640}
+.readDay{overflow-wrap:anywhere;border-top:1px solid #e0e6dd;padding-top:10px}
+.yearTiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#report .yearTiles button{background:#e8f2e6;padding:8px 2px}.yearTiles strong{font-size:15px}
+.petSpark{position:absolute;left:50%;top:64%;pointer-events:none;z-index:3}
+.petSpark span{position:absolute;opacity:0;color:#ffca63;font-size:19px;text-shadow:0 1px 3px #692651}
+.habitat .glowBug{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff6ac;box-shadow:0 0 8px #ffed74;bottom:29%;left:18%;animation:glide 5s ease-in-out infinite alternate;pointer-events:none}
+.habitat .glowBug.second{left:78%;animation-delay:-3s}
+@keyframes glide{0%{transform:translate(-12px,4px);opacity:.15}50%{opacity:1}100%{transform:translate(18px,-35px);opacity:.4}}
+.toast.prize{padding:14px 16px 14px 58px;border-radius:18px;background:#124a3c url('./mochi-180.png') no-repeat 12px center/36px;max-width:min(92vw,380px);line-height:1.45}
+@media(max-width:820px){#progressBtn{font-size:12px;padding:8px;min-height:40px}.brand .brand-name{font-size:20px}.header-actions{gap:4px}}
+@media(max-width:460px){#report{padding-inline:13px}.reportGrid>div,.reportCalendar{padding:11px}.reportGrid strong{font-size:18px}.reportHero{padding:15px;font-size:13px}.reportHero b{font-size:35px}.reportTabs button{padding:8px 4px}}
+@media(max-width:385px){.brand .brand-name{display:none}}
+.rejoin{background:#fff1d8;border-radius:14px;padding:12px;margin:10px 0}.rejoin progress{display:block;accent-color:#a26719;width:100%;height:10px;margin:5px 0}
+.weekCompare{font-size:12px;color:#476450;margin-top:5px}
+@media(max-width:345px){body>header{gap:4px;padding-inline:5px}.header-actions #accountBtn,#progressBtn{font-size:11px;padding-inline:6px}}
 </style></head>
 <body>
 <noscript><div class="noscript"><strong>ATLAS necesita JavaScript.</strong> Esta vista previa no ejecuta el calendario. Abre el enlace web de ATLAS en Safari o Chrome para utilizarlo.</div></noscript>
-<header><button class="ghost mobile-toggle" id="menu">☰</button><div class="brand"><img class="brand-mark" src="./mochi-180.png" alt=""><div><div class="brand-name">Mochi</div><div class="brand-sub">ATLAS</div></div></div><div class="sep"></div><div class="header-year">2027 <span style="font-weight:400;color:#8b9387">/ Mi año</span></div><div class="header-actions"><div class="saved" id="saved">Local · guardado</div><button id="todayTop" class="quick-trigger">Hoy</button><button id="accountBtn">Instalar app</button><button class="backup-top" id="backupTop">Exportar respaldo</button><button id="addPlan" class="primary">＋ Planificar</button></div></header>
+<header><button class="ghost mobile-toggle" id="menu">☰</button><div class="brand"><img class="brand-mark" src="./mochi-180.png" alt=""><div><div class="brand-name">Mochi</div><div class="brand-sub">ATLAS</div></div></div><div class="sep"></div><div class="header-year">2027 <span style="font-weight:400;color:#8b9387">/ Mi año</span></div><div class="header-actions"><div class="saved" id="saved">Local · guardado</div><button id="todayTop" class="quick-trigger">Hoy</button><button id="progressBtn" aria-haspopup="dialog">Mi progreso</button><button id="accountBtn">Instalar app</button><button class="backup-top" id="backupTop">Exportar respaldo</button><button id="addPlan" class="primary">＋ Planificar</button></div></header>
 <div class="layout">
 <aside class="side" id="sidebar"><div class="side-heading">Áreas de vida</div><div id="layers"></div><hr><div class="side-heading">Tablero</div><button class="ghost small-btn" id="addNote"><span>＋</span> Nota libre</button><button class="ghost small-btn" id="addGoal"><span>◎</span> Objetivo anual</button><button class="ghost small-btn" id="fitAllSide"><span>⌗</span> Ver todo el tablero</button><div class="side-footer"><hr><div class="side-heading">Datos</div><div class="sync-info" id="syncInfo">Solo en este navegador. Exporta tu respaldo antes de cambiar de dispositivo.</div><button class="ghost small-btn" id="importDom"><span>↓</span> Importar DOMINIO</button><button class="ghost small-btn" id="backup">↗ Exportar respaldo</button><button class="ghost small-btn" id="restore">↙ Restaurar respaldo</button><div class="helper" id="dataInfo"></div></div></aside>
 <main class="main"><div class="toolbar"><div class="toolgroup" id="modes"><button data-mode="both" class="active">Todo</button><button data-mode="plan">Planificación</button><button data-mode="log">Registro</button></div><button id="fitYear">Año completo</button><select id="monthJump" aria-label="Acercar al mes"><option value="">Ir al mes</option></select><select id="domMetric" aria-label="Métrica de DOMINIO" hidden><option value="unlocks">Desbloqueos</option><option value="screenMinutes">Pantalla (min)</option><option value="ghostUnlocks">Ghost Unlocks</option><option value="longestOffMinutes">Desconexión máx.</option></select><span class="spacer"></span><button class="icon" id="zoomOut" title="Alejar" aria-label="Alejar">−</button><span class="zoom-label" id="zoomText">100%</span><button class="icon" id="zoomIn" title="Acercar" aria-label="Acercar">＋</button><button class="icon" id="fitAll" title="Ajustar tablero" aria-label="Ajustar tablero">⛶</button></div>
@@ -305,6 +350,7 @@ body>header{padding-inline:10px;gap:7px}
 <aside class="drawer" id="drawer" aria-label="Editar día"><div class="drawer-head"><div><small>REGISTRO DIARIO</small><h2 id="dayTitle"></h2><small id="daySubtitle"></small></div><button class="icon" id="closeDrawer" aria-label="Cerrar">×</button></div><div class="drawer-content" id="dayContent"></div><div class="drawer-footer"><button id="deleteLog" class="danger">Quitar registro</button><button class="primary" id="saveDay">Guardar día</button></div></aside>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="modal-inner" id="modalContent"></div></div><div class="toast" id="toast" role="status"></div>
 <input type="file" id="backupFile" accept=".json" hidden><input type="file" id="domFile" accept=".json" hidden>
+<dialog id="report" aria-labelledby="reportTitle"><div class="reportHead"><h2 id="reportTitle">Mi progreso</h2><button id="reportExit" aria-label="Cerrar progreso" autofocus>×</button></div><div id="reportBody"></div></dialog>
 <script>
 "use strict";
 const $=id=>document.getElementById(id), KEY='mi-mochi-atlas-v1';
@@ -421,7 +467,7 @@ let state=validateBackup(initial()),storageOK=true,loadingProblem=false;
 try{const raw=localStorage.getItem(KEY);if(raw){state=validateBackup(JSON.parse(raw))}
  else {const old=localStorage.getItem('mi-mochi-v1');if(old){state=migrate(JSON.parse(old));localStorage.setItem(KEY,JSON.stringify(state))}}}catch(e){storageOK=false;loadingProblem=true}
 let layer='all',mode='both',domMetric='unlocks',mobileView='today',mobileMonth=(new Date().getFullYear()===2027?new Date().getMonth():0),cam={x:0,y:0,z:1},selected=null,editArea='habits',draftStatus='',dirty=false,drag=null,space=false,touch=new Map(),pinch=null,toastTimer;
-function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
+function toast(s,prize=false){$('toast').classList.toggle('prize',prize);$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
 function persist(){if(!loadingProblem)state.updatedAt=new Date().toISOString();if(loadingProblem){toast('No se pudo abrir el historial. No se ha sobrescrito.');return} {try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;queueWrite()}catch(e){storageOK=false;toast('No se pudo guardar en el navegador. Exporta un respaldo ahora.')}$('saved').textContent=storageOK?'Local · guardado':'Sin guardar · respalda'}renderInfo()}
 function download(name,obj){const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function cleanText(x,n=5000){return typeof x==='string'?x.slice(0,n):''}
@@ -494,7 +540,7 @@ $('calendarGrid').innerHTML=out;document.querySelectorAll('[data-date]').forEach
 }
 function renderCards(){const holder=$('cards');holder.innerHTML=state.cards.map(c=>{const a=area(c.area);let progress=totalArea(c.area,c.basis),pct=c.type==='goal'?Math.max(0,Math.min(100,progress/c.target*100)):0;return '<article class="board-card" data-card="'+esc(c.id)+'" style="left:'+c.x+'px;top:'+c.y+'px;border-top:3px solid '+a.color+'"><div class="card-handle" data-drag="'+esc(c.id)+'"><span class="grip">⠿</span>'+esc(a.name)+'<button class="edit-card" data-edit="'+esc(c.id)+'" title="Editar tarjeta">Editar ···</button></div><h3 class="card-title">'+esc(c.title)+'</h3><div class="card-body">'+esc(c.body)+'</div>'+(c.type==='goal'?'<div class="card-progress">'+num(progress)+' / '+num(c.target)+'</div><div class="progressbar"><div style="width:'+pct+'%;background:'+a.color+'"></div></div><div class="card-status">'+num(progress/c.target*100)+'% · '+(c.basis==='done'?'días cumplidos':a.unit)+'</div>':'')+'</article>'}).join('');
 holder.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openCard(state.cards.find(c=>c.id===b.dataset.edit)));holder.querySelectorAll('[data-drag]').forEach(h=>h.addEventListener('pointerdown',e=>{if(e.target.closest('button')||e.button!==0)return;e.stopPropagation();const c=state.cards.find(c=>c.id===h.dataset.drag);drag={kind:'card',pointer:e.pointerId,c,startX:e.clientX,startY:e.clientY,x:c.x,y:c.y,el:h.closest('.board-card')};h.setPointerCapture(e.pointerId)}));renderMini()}
-function renderAll(){renderLayers();renderCalendar();renderCards();renderInfo();if($('quickPanel').classList.contains('open'))renderQuickDesktop()}
+function renderAll(){if($('report').open)drawReport();renderLayers();renderCalendar();renderCards();renderInfo();if($('quickPanel').classList.contains('open'))renderQuickDesktop()}
 function bounds(all=true){const c=$('calendar');let b={x:50,y:55,w:c.offsetWidth,h:c.offsetHeight};if(all){for(const k of state.cards){const el=[...document.querySelectorAll('[data-card]')].find(x=>x.dataset.card===k.id);let l=Math.min(b.x,k.x),t=Math.min(b.y,k.y),r=Math.max(b.x+b.w,k.x+278),bot=Math.max(b.y+b.h,k.y+(el?.offsetHeight||200));b={x:l,y:t,w:r-l,h:bot-t}}}return b}
 function setCam(){cam.z=Math.max(.015,Math.min(4,cam.z));$('world').style.transform='translate('+cam.x+'px,'+cam.y+'px) scale('+cam.z+')';$('zoomText').textContent=Math.round(cam.z*100)+'%';$('cZoom').textContent=Math.round(cam.z*100)+'%';renderMini()}
 function fit(all=true){if(isMobile()&&mobileView!=='canvas'){setMobileView('canvas');requestAnimationFrame(()=>fit(all));return}const v=$('viewport'),b=bounds(all),pad=isMobile()?12:36;cam.z=Math.max(.015,Math.min(1.2,(v.clientWidth-pad*2)/b.w,(v.clientHeight-pad*2)/b.h));cam.x=(v.clientWidth-b.w*cam.z)/2-b.x*cam.z;cam.y=(v.clientHeight-b.h*cam.z)/2-b.y*cam.z;setCam()}
@@ -657,6 +703,177 @@ const charms=[
  ['Luna',90,'<path fill="#fff7ac" d="M6 0h4v2H7v2H5v6h2v2h6v-2h2v3h-2v2H4v-2H2v-2H0V4h2V2h4z"/>']
 ];
 function charm(i){return '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">'+charms[i][2]+'</svg>'}
+let reportMode='week',reportAnchor='',reportDay='';
+function entryCount(r){
+ return routineCount(r)>0||!!r.push
+}
+function reportRange(mode,anchor){
+ const start=mode==='week'?firstMonday(anchor):mode==='month'?anchor.slice(0,7)+'-01':anchor.slice(0,4)+'-01-01';
+ const x=new Date(start+'T12:00:00Z');
+ if(mode==='week')x.setUTCDate(x.getUTCDate()+7);
+ else x.setUTCMonth(x.getUTCMonth()+(mode==='year'?12:1));
+ return [start,dayShift(x.toISOString().slice(0,10),-1)]
+}
+function reportData(mode,anchor,t,book=state.daily){
+ const [start,end]=reportRange(mode,anchor);
+ const dates=Object.keys(book).filter(k=>k<=t&&entryCount(book[k])).sort();
+ const first=dates[0]||t;
+ const stats={start,end,first,days:[],elapsed:0,active:0,full:0,taken:0,planned:0,work:0,rest:0,minutes:0,reps:0,best:0,spent:0,logged:0,zero:0,xp:0,record:0};
+ for(const k of dates)stats.record=Math.max(stats.record,pushSum(book[k].push?.reps||[]));
+ for(let k=start;k<=end;k=dayShift(k,1)){
+  const r=book[k]||{},eligible=k>=first&&k<=t,has=eligible&&entryCount(r),n=has?routineCount(r):0;
+  const goal=has?(r.goal||planned(k,r).length+2):0;
+  const shade=!eligible?'off':!has?'blank':n===goal?'full':n>=goal/2?'mid':'low';
+  stats.days.push({k,shade,n,goal});
+  if(eligible)stats.elapsed++;
+  if(!has)continue;
+  stats.active++;stats.xp+=n*10;
+  if(n===goal)stats.full++;
+  stats.taken+=medCount(r);stats.planned+=goal-2;
+  if(r.free||r[2]||r.push)stats.work++;
+  if(r.rest)stats.rest++;
+  stats.minutes+=r.free?.minutes||0;
+  const reps=pushSum(r.push?.reps||[]);
+  stats.reps+=reps;stats.best=Math.max(stats.best,reps);
+  if(r.cost!=null){stats.spent+=r.cost;stats.logged++;if(!r.cost)stats.zero++}
+ }
+ stats.rate=stats.elapsed?Math.round(100*stats.active/stats.elapsed):0;
+ return stats
+}
+function reportNote(s){
+ if(!s.active)return 'Cuando guardes una misión, veremos juntas cómo va tu rutina.';
+ const lead=s.full?'¡'+s.full+(s.full===1?' día completo':' días completos')+'! ':s.active+(s.active===1?' día con actividad. ':' días con actividad. ');
+ if(s.best&&s.best===s.record)return lead+'Tu mejor sesión de flexiones está aquí. ¡'+s.best+' en un día!';
+ if(s.work&&s.rest)return lead+'Hubo tiempo para moverte y para descansar.';
+ if(s.planned&&s.taken===s.planned)return lead+'Marcaste todas las tomas previstas en los días con registro.';
+ if(s.logged)return lead+'Anotaste tus gastos en '+s.logged+(s.logged===1?' día.':' días.');
+ return lead+'Cada vez que vuelves, seguimos desde donde quedamos.'
+}
+function reportDetail(k){
+ const r=state.daily[k]||{},bits=[];
+ if(!entryCount(r))return '<b>'+chartDate(k)+'</b> · Sin registros';
+ const meds=planned(k,r).filter(m=>r[m.key]).map(m=>esc(m.name));
+ if(meds.length)bits.push('Suplementos · '+meds.join(', '));
+ if(r.free)bits.push(esc(activityText(r.free)));
+ if(r.push)bits.push(pushText(r.push));else if(r[2])bits.push('Entrenamiento');
+ if(r.rest)bits.push('Descanso previsto');
+ if(r.cost!=null)bits.push(r.cost===0?'Día sin gastos':money(r.cost));else if(r[3])bits.push('Gastos revisados');
+ return '<b>'+chartDate(k)+' · '+routineCount(r)*10+' XP</b><br>'+bits.join('<br>')
+}
+function reportMarkup(mode,anchor,t){
+ const s=reportData(mode,anchor,t),p=petStats(state.daily,t,state.hard);
+ const period=mode==='week'?chartDate(s.start)+' – '+chartDate(s.end)+' '+s.end.slice(0,4):mode==='month'?months[+anchor.slice(5,7)-1]+' '+anchor.slice(0,4):anchor.slice(0,4);
+ const labels={week:'Semana',month:'Mes',year:'Año'};
+ const calendar=mode==='year'?'<div class="yearTiles">'+short.map((m,i)=>{
+  const prefix=anchor.slice(0,4)+'-'+String(i+1).padStart(2,'0');
+  const days=s.days.filter(x=>x.k.startsWith(prefix)&&x.shade!=='off'),n=days.filter(x=>x.goal).length;
+  return '<button data-monthview="'+prefix+'-01" '+(!days.length?'disabled':'')+'>'+m+'<strong>'+ (days.length?n+' / '+days.length:'–')+'</strong></button>'
+ }).join('')+'</div><small>Días activos de cada mes. Toca un mes para abrirlo.</small>':
+ '<div class="dayTiles">'+['L','M','X','J','V','S','D'].map(c=>'<span>'+c+'</span>').join('')+s.days.map(({k,shade,n,goal},i)=>'<button class="'+shade+'" '+(i?'':'style="grid-column:'+((new Date(k+'T12:00Z').getUTCDay()+6)%7+1)+'"')+' aria-label="'+k+' · '+(goal?n+' de '+goal+' misiones':'Sin registro')+'" aria-pressed="'+(reportDay===k)+'" data-read="'+k+'" '+(shade==='off'?'disabled':'')+'>'+Number(k.slice(8))+'</button>').join('')+'</div><div class="keyRow"><span>Sin registro</span><span>Parcial</span><span>Completo</span></div><div class="readDay" aria-live="polite">'+(reportDay?reportDetail(reportDay):'Toca un día para ver tus registros.')+'</div>';
+ const budget=mode==='month'?state.daily[s.start]?.budget:0;
+ let compare='';
+ if(mode==='week'&&s.active){
+  const prev=reportData('week',dayShift(s.start,-7),dayShift(t<s.end?t:s.end,-7));
+  if(prev.elapsed===s.elapsed&&prev.active){
+   const diff=s.active-prev.active;
+   compare='<div class="weekCompare">'+(diff===0?'Igualaste los días activos de la semana pasada.':Math.abs(diff)+(Math.abs(diff)===1?' día activo ':' días activos ')+(diff>0?'más':'menos')+' que la semana pasada.')+' Mismos días de la semana.</div>'
+  }
+ }
+ const metric=(label,value,detail)=>'<div><small>'+label+'</small><strong>'+value+'</strong><span>'+detail+'</span></div>';
+ return '<div class="reportTabs">'+Object.keys(labels).map(k=>'<button data-period="'+k+'" aria-pressed="'+(k===mode)+'">'+labels[k]+'</button>').join('')+'</div>'+
+ '<div class="reportDate"><button aria-label="Anterior" data-shift="-1" '+(s.start<=s.first?'disabled':'')+'>‹</button><b>'+period+'</b><button aria-label="Siguiente" data-shift="1" '+(s.end>=t?'disabled':'')+'>›</button></div>'+
+ '<div class="reportHero"><div><b>'+s.rate+'%</b><span>Constancia</span></div><div>'+s.active+' de '+s.elapsed+' días con actividad<br>'+s.full+' completos · +'+s.xp+' XP</div></div>'+
+ '<div class="reportQuote"><img src="./mochi-180.png" alt=""><div><b>'+ (state.frog?'Sapedro':'Dinolivia')+'</b><br>'+reportNote(s)+compare+'</div></div>'+
+ '<div class="reportGrid">'+metric('Suplementos',s.planned?s.taken+' / '+s.planned:'–','Tomas en días con registro')+
+ metric('Movimiento',s.work+(s.work===1?' día':' días'),s.minutes+' min libres · '+s.rest+' de descanso')+
+ metric('Flexiones',s.reps+' en total','Mejor sesión · '+s.best)+
+ metric('Gastos',s.logged?money(s.spent):'Sin datos',s.logged+' días registrados · '+s.zero+' sin gastos'+(budget?'<br>Presupuesto · '+money(budget):''))+'</div>'+
+ '<div class="reportCalendar">'+calendar+'</div>'+
+ '<div class="allTime"><h3>Desde el comienzo</h3>Racha actual · '+p.run+' días<br>Mejor racha · '+p.best+' días<br>Récord de flexiones · '+s.record+' de 100<br>'+p.full+' días completos · '+p.stars+' estrellas · '+p.comebacks+' reencuentros</div>'+
+ '<small>La constancia cuenta los días con actividad desde tu primer registro hasta hoy dentro del periodo. Una ronda parcial cuenta como actividad. Los XP se suman al cerrar la misión.</small>'
+}
+function drawReport(){
+ const t=todayISO();
+ $('reportBody').innerHTML=reportMarkup(reportMode,reportAnchor||t,t)
+}
+$('progressBtn').onclick=()=>{
+ reportAnchor=todayISO();reportDay='';reportMode='week';drawReport();
+ $('report').showModal();$('report').scrollTop=0
+};
+$('reportExit').onclick=()=>$('report').close();
+$('reportBody').onclick=e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ const {period,shift,read,monthview}=b.dataset;
+ if(read){
+  reportDay=read;
+  $('reportBody').querySelectorAll('[data-read]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $('reportBody').querySelector('.readDay').innerHTML=reportDetail(read);return
+ }
+ const [start,end]=reportRange(reportMode,reportAnchor);
+ if(shift)reportAnchor=dayShift(shift==='1'?end:start,Number(shift));
+ if(period){reportMode=period;reportAnchor=reportDay||reportAnchor}
+ if(monthview){reportMode='month';reportAnchor=monthview}
+ reportAnchor=[reportAnchor,todayISO()].sort()[0];reportDay='';drawReport();$('report').scrollTop=0
+};
+function companionLines(t){
+ const v=state.daily[t]||{},lines=[],history=Object.keys(state.daily).filter(k=>k<t&&entryCount(state.daily[k])).sort();
+ const previous=history.filter(k=>state.daily[k].push);
+ const today=pushSum(v.push?.reps||[]);
+ if(today){
+  const best=previous.reduce((a,k)=>Math.max(a,pushSum(state.daily[k].push.reps)),0);
+  if(today>=100&&best<100)lines.push('¡Llegaste a las 100! Voy a recordar este día.');
+  else if(best&&today>best)lines.push('¡Nuevo récord! Pasaste de '+best+' a '+today+' flexiones. ¡Me hiciste saltar de alegría!');
+  else if(!best)lines.push('¡Nuestro primer entrenamiento de flexiones! Ya llevamos '+today+'.');
+  else lines.push('Hoy llevas '+today+' flexiones. Me quedo contigo entre rondas.');
+ }
+ if(v.free)lines.push('Hoy elegiste '+activityText(v.free)+'. ¡Me encanta moverme contigo!');
+ const count=medCount(v),goal=planned(t,v).length;
+ if(count)lines.push(count===goal?'¡Terminamos el registro de suplementos de hoy!':'Llevamos '+count+' de '+goal+' tomas registradas. Vamos a tu ritmo.');
+ if(v.rest)lines.push('Hoy descansamos juntas. Me quedo aquí a tu lado.');
+ if(v.cost!=null)lines.push(v.cost?'¡Cuentas al día! Ya guardé los gastos de hoy.':'¡Día sin gastos anotado! Creo que merecemos un baile.');
+ if(previous.length){
+  const last=previous.at(-1);
+  lines.push('El '+chartDate(last)+' hiciste '+pushSum(state.daily[last].push.reps)+' flexiones. Yo estaba ahí.');
+ }
+ if(history.length)lines.push('El '+chartDate(history[0])+' de '+history[0].slice(0,4)+' guardamos nuestro primer registro. ¿Te acuerdas?');
+ return lines
+}
+function petGreeting(p,t,hour,fallback){
+ if(p.asleep)return fallback;
+ if(p.recover)return 'Me alegra verte de vuelta. '+(p.recover===1?'Nos queda una misión':'Nos quedan '+p.recover+' misiones')+' para el reencuentro. Sin prisa.';
+ const r=state.daily[t]||{},lines=companionLines(t);
+ if(routineCount(r)===(r.goal||target(r)))return fallback;
+ if(r.push&&lines.length)return lines[0];
+ if(p.run>=2&&p.run===p.best&&entryCount(r))return '¡'+p.run+' días seguidos! Es nuestra mejor racha hasta ahora.';
+ if(entryCount(r)&&lines.length)return lines[0];
+ if(hour<6||hour>=19)return '¡Ya salieron las estrellas! ¿Miramos juntas cómo fue tu día?';
+ if(hour<12)return '¡Buenos días! ¿Me das una caricia antes de empezar?';
+ return p.days?'Me alegra verte. Tócame y te cuento algo que recuerdo.':'¡Hola! Soy '+(state.frog?'Sapedro':'Dinolivia')+'. Tócame para saludar.'
+}
+function petBurst(root,kind){
+ const pet=root.querySelector?.('.touchPet');
+ if(!pet?.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const symbols=root.querySelectorAll('.petSpark span');
+ const jump=kind==='joy'?19:9;
+ pet.animate([0,1,0,.5,0].map((v,i)=>({transform:'translate(-50%,'+(-jump*v)+'px) rotate('+(i===1?-6:i===3?6:0)+'deg)'})),{duration:690});
+ symbols.forEach((star,i)=>{
+  star.textContent=kind==='joy'?'✦':'♥';
+  star.animate([{opacity:0,transform:'translate(0,0) scale(.4)'},{opacity:1,offset:.35},{opacity:0,transform:'translate('+((i-3)*33)+'px,'+(-54-Math.abs(i-3)*10)+'px) scale(1.25)'}],{duration:1100,delay:i*45})
+ })
+}
+function rewardMessage(k,d,old,now){
+ const r=state.daily[d],p=r.push;
+ if(old.comebacks<now.comebacks)return '¡Lo logramos! Ya recuperé mi vitalidad. Gracias por volver.';
+ if(now.recover)return '¡Un paso más! Nos '+(now.recover===1?'queda una misión':'quedan '+now.recover+' misiones')+' para el reencuentro.';
+ if(now.days===90&&old.days<90||now.best===7&&old.best<7)return '';
+ if(k==='2'&&p)return companionLines(d)[0];
+ if(now.full>old.full)return '¡Día completo! Ya llevamos '+now.full+'. ¿Celebramos con un salto?';
+ if(k==='free')return '¡Guardé tu práctica! '+activityText(r.free)+'.';
+ if(k==='rest')return 'Hoy recargamos energía juntas.';
+ if(k==='cost'||k==='zero')return r.cost?'¡Cuentas listas! Anoté los gastos de hoy.':'¡Día sin gastos anotado!';
+ if(medCount(r))return medCount(r)===planned(d,r).length?'¡Todas las tomas de hoy registradas!':'¡Anotada! Llevamos '+medCount(r)+' de '+planned(d,r).length+' tomas.';
+ return ''
+}
 function world(p,xp,img,t){
  const hour=+new Intl.DateTimeFormat('en-GB',{timeZone:'America/Bogota',hour:'2-digit',hourCycle:'h23'}).format(new Date());
  const night=hour<6||hour>=19,evening=hour>=16&&!night;
@@ -666,12 +883,13 @@ function world(p,xp,img,t){
  const name=state.frog?'Sapedro':'Dinolivia',i=charms[state.charm][1]<=p.stars?state.charm:0;
  const next=charms.find(c=>c[1]>p.stars);
  const mood=p.asleep?'En pausa':p.recover?'Volviendo':complete?'Radiante':v.rest?'En calma':(v.free||v[2])?'Con energía':night?'Con sueño':active?'Feliz':'Curiosa';
- const words=p.asleep?'Estoy dormido. Una misión de hoy me despierta.':p.recover?'¡Volviste! Vamos de a poquito.':complete?(p.days===90?'¡Noventa días juntas! Encendiste mi cielo.':p.run===7?'¡Una semana juntas! Mira las flores que salieron.':'¡Día completo! Ya llevamos '+p.full+'. ¿Me das una caricia?'):v.rest?'Me gusta cuando hacemos una pausa juntas.':(v.free||v[2])?'¡Me dieron ganas de saltar contigo!':v.cost!=null?(v.cost===0?'¡Día sin gastos! Ya lo anoté en nuestro mapa.':'Gastos anotados. Gracias por hacer las cuentas conmigo.'):active?'Ya empezamos. ¿Qué te queda fácil ahora?':night?'Antes de dormir, ¿revisamos los gastos de hoy?':p.run?'¡Llevamos '+p.run+(p.run===1?' día':' días')+'! Un paso hoy mantiene nuestra racha.':'¡Hola! Tócame para saludar.';
+ const fallback=p.asleep?'Estoy dormido. Una misión de hoy me despierta.':p.recover?'¡Volviste! Vamos de a poquito.':complete?(p.days===90?'¡Noventa días juntas! Encendiste mi cielo.':p.run===7?'¡Una semana juntas! Mira las flores que salieron.':'¡Día completo! Ya llevamos '+p.full+'. ¿Me das una caricia?'):v.rest?'Me gusta cuando hacemos una pausa juntas.':(v.free||v[2])?'¡Me dieron ganas de saltar contigo!':v.cost!=null?(v.cost===0?'¡Día sin gastos! Ya lo anoté en nuestro mapa.':'Gastos anotados. Gracias por hacer las cuentas conmigo.'):active?'Ya empezamos. ¿Qué te queda fácil ahora?':night?'Antes de dormir, ¿revisamos los gastos de hoy?':p.run?'¡Llevamos '+p.run+(p.run===1?' día':' días')+'! Un paso hoy mantiene nuestra racha.':'¡Hola! Tócame para saludar.';
+ const words=petGreeting(p,t,hour,fallback);
  const meter=(a,b)=>'<label>'+a+' <b>'+b+'%</b><progress max="100" value="'+b+'"></progress></label>';
  return `<div class="habitat ${night?'night':evening?'dusk':''} ${p.asleep?'nap':''} ${p.days>=90?'sky':p.best>=7?'bloom':''}">
  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="keyPet" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 13 -13 1 0"/></filter></svg>
  <div class="petline"><strong>${name}</strong><span>${phase} · Nv. ${1+Math.floor(xp/100)}</span><button data-rt="pet">Cambiar</button></div>
- <div class="say" aria-live="polite">${words}</div>
+ <div class="say" aria-live="polite">${esc(words)}</div>
  <div class="vista"><i class="orb"></i><i class="cloud"></i><svg class="grove" viewBox="0 0 420 150" preserveAspectRatio="none" aria-hidden="true">
 <defs><path id="fir" d="M0 0L-10 23H-6L-16 41H-10L-21 60H21L10 41H16L6 23H10Z"/></defs>
 <path fill="#8fbcb1" d="M0 24Q60 24 160 88T420 33V150H0"/>
@@ -682,8 +900,11 @@ function world(p,xp,img,t){
 <path fill="#65a374" d="M0 96Q160 157 420 96V150H0"/>
 <ellipse fill="#346844" opacity=".22" cx="210" cy="105" rx="51" ry="6"/></svg>
  <span class="flowers">✿　✧　✿</span><span class="flowers right">✿　✿</span>
+ <div class="petSpark" aria-hidden="true">${'<span>♥</span>'.repeat(7)}</div>
+ <i class="glowBug"></i><i class="glowBug second"></i>
  <button class="touchPet" aria-label="Saludar a ${name}"><img alt="" src="${img}"><span class="trinket">${charm(i)}</span></button>
  <span class="mood">${mood}</span><b class="points">${xp} XP</b></div></div>
+ ${p.recover?'<div class="rejoin"><b>Reencuentro · '+(3-p.recover)+' de 3</b><progress aria-label="Misiones de reencuentro" value="'+(3-p.recover)+'" max="3"></progress><small>Cualquier misión cuenta, también en días distintos.</small></div>':''}
  <div class="vitals">${meter('Vitalidad',p.life)}${meter('Energía',p.energy)}</div>
  <div class="milestones"><span>Racha <b>${p.run} d</b></span><span>Récord <b>${p.best} d</b></span><span>★ ${p.stars}</span></div>
  <p class="nextPet">${p.recover?'Reencuentro · '+(3-p.recover)+'/3 misiones. Puedes repartirlas en varios días.':p.days>=90?'Etapa Celeste · '+p.days+' días juntas':p.best>=7?'Etapa Celeste · '+p.days+'/90 días activos':'Evolución · '+p.run+'/7 días seguidos'}</p>
@@ -705,10 +926,12 @@ function greet(root){
  const t=todayISO(),p=petStats(state.daily,t,state.hard);
  if(p.days>1)lines.splice(1,0,'Hemos compartido '+p.days+' días. ¡Me encanta tu compañía!');
  if(p.comebacks)lines.unshift('Me acuerdo de cuando volviste. ¡Ese día también fue una victoria!');
+ lines.unshift(...companionLines(t));
+ if(p.recover)lines.unshift('Para volver a empezar basta con un registro. Podemos ir de a poquito.');
  let taps=0;
  b.onclick=()=>{
   root.querySelector('.say').textContent=lines[taps++%lines.length];
-  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)b.animate?.([{transform:'translateX(-50%)'},{transform:'translate(-50%,-16px) rotate(-6deg)'},{transform:'translateX(-50%)'}],{duration:460});
+  petBurst(root,'love');
  };
  root.querySelectorAll('[data-charm]').forEach(btn=>btn.onclick=()=>{
   state.charm=Number(btn.dataset.charm);persist();rerenderQuick();root.querySelector('.closet').open=true
@@ -1044,11 +1267,16 @@ function savePush(d,action,value,index){
  delete p.until;
  if(action==='set'&&d===todayISO()&&p.reps.length<p.plan.length)p.until=Date.now()+(p.seconds||state.restSeconds||90)*1000;
  state.daily[d]=r;
- if(p.reps.length)r.push=p;else delete r.push;
+ if(p.reps.length){r.push=p;if(!r.plan)rememberPlan(r,d)}else delete r.push;
  if(p.feel||action==='edit'){routineSave('2');return}
  }
  persist();renderAll();
- if(storageOK&&action==='set')toast('¡Serie guardada! · '+pushSum(p.reps)+' flexiones')
+ if(storageOK&&action==='set'){
+  const reps=pushSum(p.reps),best=Object.keys(state.daily).filter(x=>x<d).reduce((high,x)=>Math.max(high,pushSum(state.daily[x].push?.reps||[])),0);
+  const record=reps>best&&best>0&&reps-value<=best;
+  const text=reps>=100&&reps-value<100?'¡Llegaste a 100 flexiones!':record?'¡Nuevo récord! '+reps+' flexiones.':p.reps.length===p.plan.length?'¡Terminamos las rondas! Cuéntame cómo te fue.':'¡Van '+reps+'! Descansamos juntas.';
+  toast(text,true)
+ }
 }
 function bindPush(root){
  bindChart(root);
@@ -1143,14 +1371,12 @@ function routineSave(k,cost){
  const now=petStats(state.daily,todayISO(),state.hard);
  if(delta>0&&storageOK){
   const bubble=document.querySelector(isMobile()?'#mobileContent .say':'#quickPanel .say');
-  if(bubble&&!now.recover&&now.full===old.full&&d===todayISO()){
-   if(slots.includes(Number(k))||String(k).startsWith('s_'))bubble.textContent=enabled().every(j=>state.daily[d][j])?'¡Rutina registrada! Me gusta que te cuides.':'Anotado. Vamos a tu ritmo.';
-   if(k==='free')bubble.textContent='¡Sumamos movimiento! Guardé tu práctica de hoy.';
-   if(k==='cost'||k==='zero')bubble.textContent='¡Cuentas listas! Guardé el total de hoy.';
-  }
+  const reply=d===todayISO()?rewardMessage(k,d,old,now):'';
+  if(bubble&&reply)bubble.textContent=reply;
+  if(d===todayISO())petBurst(document.querySelector(isMobile()?'#mobileContent':'#quickPanel'),'joy');
   let msg=now.days>=90&&old.days<90?'¡Etapa Celeste!':now.best>=7&&old.best<7?'¡El jardín floreció!':now.comebacks>old.comebacks?'¡Recuperamos la vitalidad!':now.full>old.full?'¡Día completo!':(k==='2'||k==='free')?'¡Qué energía!':k==='rest'?'Descanso merecido':k==='cost'||k==='zero'?'Gastos al día':'¡Una misión más!';
   const unlocked=charms.filter(c=>old.stars<c[1]&&now.stars>=c[1]).map(c=>c[0]);
-  toast(msg+' · +10 XP'+(unlocked.length?' · '+unlocked.join(', '):''))
+  toast((reply||msg)+' · +10 XP'+(unlocked.length?' · '+unlocked.join(', '):''),true)
  }
 }
 
