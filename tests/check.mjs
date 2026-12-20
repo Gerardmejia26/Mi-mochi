@@ -279,3 +279,28 @@ assert.ok(run(`(()=>{
  return routine().includes('3 de 3 sesiones cerradas')&&routine().includes('150 flexiones')&&!routine().includes('data-tapset=')
 })()`));
 console.log('PASS week navigation, five rounds, actual totals, rollover and legacy data')
+
+assert.ok(run(`(()=>{
+ state=validateBackup(initial());const d='2027-01-10';todayISO=()=>d;quickDate=d;
+ if(!flexChart(d).includes('primera serie'))return false;
+ const add=(date,reps,feel='easy')=>state.daily[date]={push:{plan:[10,12,7,7,9],reps,feel}};
+ add('2026-12-31',[10,10,10,10]);
+ add('2027-01-04',[10,12,7,7,9]);
+ add('2027-01-06',[10,12,8,8,12]);
+ state.daily['2027-01-07']={rest:true};
+ add('2027-01-11',[100]);
+ let stats=flexStats(d);
+ if(stats.prior.peak!==40||stats.week.total!==95||stats.record!==50||stats.bars[3].peak||!flexChart(d).includes('+10 frente'))return false;
+ const box={};bindChart({querySelector:()=>box});
+ const click=flex=>box.onclick({target:{closest:()=>({dataset:{flex}})}});
+ click('weeks');
+ if(flexStats(d).bars.map(x=>x.peak).join()!=='0,0,0,0,40,50')return false;
+ click('2027-01-04');click('2027-01-06');
+ if(chartWeekly||!box.innerHTML.includes('10 + 12 + 8 + 8 + 12'))return false;
+ click('prev');if(flexStats(d).week.peak!==40)return false;
+ click('today');add(d,[50,51],'');
+ if(!flexChart(d).includes('Meta alcanzada')||flexStats(d).record!==101)return false;
+ savePush(d,'undo');
+ return flexStats(d).record===50&&!flexChart(d).includes('Meta alcanzada')
+})()`));
+console.log('PASS daily chart, weekly peaks vs totals, date navigation, partial reps, goal and undo')

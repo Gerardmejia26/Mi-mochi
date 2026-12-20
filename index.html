@@ -247,6 +247,30 @@ body>header{padding-inline:10px;gap:7px}
 .roundWeek .pushCard form button,.roundWeek .restControls button:last-child{color:white}
 .roundWeek .pushTop,.roundWeek .restPick{font-size:13px}
 @media(max-width:440px){.roundWeek{padding:10px;margin-inline:-6px}.roundDay{padding:11px}.roundWeek .sets,.roundPreview{gap:5px}.roundWeek .sets b,.roundPreview b{font-size:18px}.roundWeek .sets .past b{font-size:14px}.roundWeek nav button{font-size:12px;padding:6px}}
+.flexChart{margin:12px 0 16px;border-radius:18px;background:#202329;color:#fafafa;padding:16px;font-variant-numeric:tabular-nums}
+.flexHeading,.flexRange,.flexSwitch{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.flexHeading{flex-wrap:wrap}.flexHeading b{font-size:19px;letter-spacing:-.6px}.flexHeading span{color:#ffc277;font-size:12px}
+.flexBest{font-size:13px;color:#c5d1d7;margin:6px 0 12px}
+.flexChart button{border:none;color:#e6edf2;background:transparent}
+.flexSwitch{padding:3px;background:#14171c;border-radius:13px}
+.flexSwitch button{flex:1;font-size:13px;min-height:38px}
+.flexSwitch button[aria-pressed=true]{color:white;background:#40474f}
+.flexRange{font-size:13px;margin-bottom:12px}
+.flexRange button{width:44px;height:44px;font-size:24px;padding:0}
+.flexRange button:disabled{opacity:.25}
+.flexGraph{height:138px;display:flex;position:relative;margin-left:27px;background:linear-gradient(transparent 49px,#ffffff15 49px 50px,transparent 50px)}
+.flexGraph i{position:absolute;color:#ffc277;font:600 11px system-ui;border-bottom:1px dashed #ffaa56a8;width:100%;line-height:1px;text-indent:-27px;pointer-events:none}
+.flexGraph .flexCol{position:relative;flex:1;min-width:0;border-radius:5px;padding:0;display:block;font-size:12px;opacity:1}
+.flexCol:disabled{cursor:default;color:#89939e}
+.flexPlot{display:flex;align-items:end;height:100px;border-bottom:1px solid #ffffff38}
+.flexBar{width:66%;max-width:38px;margin:auto auto 0;position:relative;display:block;background:#7bdebd;border-radius:5px 5px 0 0}
+.flexBar.partial{background:repeating-linear-gradient(135deg,#5aaa94 0 4px,#85dec1 4px 8px)}
+.flexBar.gold{background:#ffac55}
+.flexBar b{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);background:#202329;padding:0 1px}
+.flexLabel{display:block;height:38px;padding-top:6px;line-height:15px;font-weight:500}
+.flexCol[aria-pressed=true] .flexLabel{color:#ffb969;font-weight:bold}
+.flexInfo{font-size:12px;color:#dae2e7;line-height:1.5;margin-top:10px}
+.flexChart>button{font-size:13px;color:#8be9cc}
 </style></head>
 <body>
 <noscript><div class="noscript"><strong>ATLAS necesita JavaScript.</strong> Esta vista previa no ejecuta el calendario. Abre el enlace web de ATLAS en Safari o Chrome para utilizarlo.</div></noscript>
@@ -832,12 +856,80 @@ function setTiles(p,waiting){
    'aria-label="'+(done?'Completada · ':active?'Registrar · ':'Pendiente · ')+label+'"><b>'+(done?'✓ <s>'+count+'</s>':count+(p.five&&j===4?'+':''))+'</b><small>'+(p.five?'R':'S')+(j+1)+'</small></button>'
  }).join('')
 }
+let chartWeekly=false,chartAnchor='',chartPicked='';
+function firstMonday(d){
+ return dayShift(d,-((new Date(d+'T12:00:00Z').getUTCDay()+6)%7))
+}
+function chartDate(d){return Number(d.slice(8))+' '+short[Number(d.slice(5,7))-1].toLowerCase()}
+function flexStats(d){
+ const log=Object.keys(state.daily).filter(k=>k<=d&&state.daily[k]?.push?.reps.length).sort();
+ const monday=firstMonday(d),end=chartAnchor&&chartAnchor<monday?chartAnchor:monday;
+ const start=chartWeekly?dayShift(end,-35):end;
+ function period(date,span){
+  const stop=dayShift(date,span);
+  let total=0,peak=0,when='';
+  for(const k of log){
+   if(k<date||k>=stop)continue;
+   const count=pushSum(state.daily[k].push.reps);
+   total+=count;
+   if(count>=peak){peak=count;when=k}
+  }
+  return {date,peak,total,when}
+ }
+ const bars=Array.from({length:chartWeekly?6:7},(_,j)=>period(dayShift(start,j*(chartWeekly?7:1)),chartWeekly?7:1));
+ const record=log.reduce((best,key)=>Math.max(best,pushSum(state.daily[key].push.reps)),0);
+ return {record,bars,start,end,monday,earlier:!!log.length&&log[0]<start,week:period(end,7),prior:period(dayShift(end,-7),7)}
+}
+function flexChart(d){
+ const {record,bars,start,end,monday,earlier,week,prior}=flexStats(d);
+ const top=Math.max(100,...bars.map(b=>b.peak)),limit=Math.ceil(top/20)*20;
+ const lastDay=dayShift(end,6),range=chartDate(start)+' – '+chartDate(lastDay)+' '+lastDay.slice(0,4);
+ const picked=bars.find(b=>b.date===chartPicked&&b.peak);
+ const delta=week.peak-prior.peak;
+ const comparison=week.peak&&prior.peak?(delta>0?'+':'')+delta+' frente a la semana anterior':'';
+ let info=week.total?'<b>'+week.total+' en la semana</b> · Mejor sesión '+week.peak+(comparison?' ('+comparison+')':'')+'. Toca una barra para ver las rondas.':record?'Sin flexiones registradas esta semana.':'Tu primera serie aparecerá aquí al guardarla.';
+ if(chartWeekly)info='Cada barra muestra la mejor sesión de la semana que empieza en esa fecha. Tócala para ver los días.';
+ else if(picked){
+  const p=state.daily[picked.date].push;
+  info='<b>'+chartDate(picked.date)+' · '+picked.peak+' flexiones</b> · '+p.reps.join(' + ')+(!p.feel?' · Parcial':'')
+ }
+ const columns=bars.map(({date,peak,total,when},i)=>{
+  const label=chartWeekly?chartDate(date):['L','M','X','J','V','S','D'][i];
+  const hint=chartWeekly?'Semana del '+chartDate(date)+' · Mejor sesión '+peak+' · Total '+total:chartDate(date)+' · '+peak+' flexiones';
+  const incomplete=when&&!state.daily[when].push.feel;
+  return '<button type="button" class="flexCol" data-flex="'+date+'" aria-label="'+(peak?hint:chartDate(date)+' sin registro')+'" '+(!peak?'disabled':'')+' aria-pressed="'+(picked?.date===date)+'"><span class="flexPlot"><span class="flexBar '+(peak>=100?'gold':incomplete?'partial':'')+'" style="height:'+100*peak/limit+'%"><b>'+(peak|| (date<=d?'–':''))+'</b></span></span><span class="flexLabel">'+(chartWeekly?label.replace(' ','<br>'):label+'<br>'+Number(date.slice(8)))+'</span></button>'
+ }).join('');
+ return '<div class="flexHeading"><b>Camino a 100</b><span>'+(record>=100?'★ Meta alcanzada':(100-record)+' para la meta')+'</span></div>'+
+ '<div class="flexBest">Récord en una sesión · <b>'+record+'</b></div>'+
+ '<div class="flexSwitch"><button type="button" data-flex="days" aria-pressed="'+!chartWeekly+'">Por día</button><button type="button" data-flex="weeks" aria-pressed="'+chartWeekly+'">Por semana</button></div>'+
+ '<div class="flexRange"><button type="button" aria-label="Periodo anterior" data-flex="prev" '+(!earlier?'disabled':'')+'>‹</button><b>'+range+'</b><button type="button" aria-label="Periodo siguiente" data-flex="next" '+(end===monday?'disabled':'')+'>›</button></div>'+
+ '<div class="flexGraph"><i style="bottom:calc(38px + '+(10000/limit)+'px)">100</i>'+columns+'</div>'+
+ '<div class="flexInfo" aria-live="polite">'+info+'</div>'+(end!==monday?'<button type="button" data-flex="today">Volver a esta semana</button>':'')
+}
+function bindChart(root){
+ const box=root.querySelector('[data-flex-chart]');
+ if(!box)return;
+ box.onclick=e=>{
+  const button=e.target.closest('button[data-flex]');
+  if(!button||button.disabled)return;
+  const action=button.dataset.flex,d=routineDate(),{end,monday}=flexStats(d);
+  const previous=chartPicked;chartPicked='';
+  if(action==='weeks'||action==='days')chartWeekly=action==='weeks';
+  else if(action==='today')chartAnchor='';
+  else if(action==='prev'||action==='next'){
+   const next=dayShift(end,(action==='prev'?-1:1)*(chartWeekly?42:7));
+   chartAnchor=next>=monday?'':next
+  }else if(chartWeekly){chartWeekly=false;chartAnchor=action===monday?'':action}
+  else chartPicked=previous===action?'':action;
+  box.innerHTML=flexChart(d)
+ }
+}
 function pushView(d,r,task){
  const recovery=state.daily[dayShift(d,-1)]?.push?.reps.length&&!r.push;
  const p=r.push||pushPlan(d),i=p.reps.length,done=pushSum(p.reps),target=pushSum(p.plan);
- const best=Object.entries(state.daily).reduce((v,[k,row])=>k<=d&&row.push?.feel?Math.max(v,pushSum(row.push.reps)):v,0);
+ const best=Object.entries(state.daily).reduce((v,[k,row])=>k<=d&&row.push?.reps.length?Math.max(v,pushSum(row.push.reps)):v,0);
  const settings=!i?'<details><summary>Máximo en una serie · '+(state.pushMax||30)+'</summary><form data-maxpush><label>Flexiones seguidas<input type="number" inputmode="numeric" required min="1" max="100" value="'+(state.pushMax||30)+'"></label><button>Actualizar</button></form></details>':'';
- let html='<section class="push"><div class="groupTitle"><b><em>02</em> Reto de flexiones</b><small>Meta · 100 en total</small></div>';
+ let html='<section class="push"><div class="groupTitle"><b><em>02</em> Reto de flexiones</b><small>Meta · 100 en total</small></div><section class="flexChart" aria-label="Progreso de flexiones" data-flex-chart>'+flexChart(d)+'</section>';
  if(r.rest||r[2]&&!r.push)return html+task(r.rest?'rest':2,r.rest?'Descanso previsto':'Otro ejercicio registrado',true)+workoutWeek(d,r,'')+'</section>';
  if(recovery)return html+'<p>Ayer trabajaste las flexiones. Hoy toca recuperar. La próxima propuesta suma '+target+' en series de '+p.plan.join(' · ')+'.</p>'+task('rest','Registrar descanso',false)+workoutWeek(d,r,'')+'</section>';
  const head=html;html='<div class="pushCard"><div class="pushTop"><b>'+(p.feel?'Sesión registrada':i<p.plan.length?'Ronda '+(i+1)+' de '+p.plan.length:'Series registradas')+'</b><span>'+done+' / '+target+' hoy</span></div>'+
@@ -874,6 +966,7 @@ function savePush(d,action,value,index){
  if(storageOK&&action==='set')toast('¡Serie guardada! · '+pushSum(p.reps)+' flexiones')
 }
 function bindPush(root){
+ bindChart(root);
  root.querySelectorAll('[data-week]').forEach(btn=>btn.onclick=()=>{
  const d=routineDate(),idx=programDays(d).length-(state.daily[d]?.push?.five?1:0);
  selectedWeek=Number(btn.dataset.week)===Math.floor(idx/3)?null:Number(btn.dataset.week);
