@@ -196,9 +196,14 @@ body>header{padding-inline:10px;gap:7px}
 .pushTop,.sets,.effort{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
 .pushTop span{font-size:13px;font-variant-numeric:tabular-nums}
 .pushCard progress{width:100%;accent-color:var(--pine);height:9px;margin:10px 0 12px}
-.sets>div{flex:1 1 15%;min-width:43px;background:#fff;border-radius:12px;text-align:center;padding:9px 2px;border:1px solid #d9e1d5}
+.pushCard .sets>button{color:inherit;touch-action:manipulation;opacity:1;cursor:pointer;flex:1 1 15%;min-width:43px;background:#fff;border-radius:12px;text-align:center;padding:9px 2px;border:1px solid #d9e1d5}
 .sets b{display:block;font-size:18px;margin-top:3px}
-.sets .past{background:#dceee1}.sets .now,.push form button{background:var(--pine);color:white}.sets .now small{color:#c1e2cf}
+.pushCard .sets button:disabled{cursor:default}
+.pushCard .sets .past{background:#dceee1;color:#21563d}
+.sets .past s{text-decoration-thickness:2px}
+.pushCard .sets .now:disabled{background:#f1f4eb;border-color:#8aa995}
+.pushCard .sets .now:enabled:active{transform:scale(.96)}
+.pushCard .sets .now:enabled,.push form button{background:var(--pine);color:white}.sets .now:enabled small{color:#c1e2cf}
 .push form button,.push input,.effort button{height:44px}
 .push input{margin-top:4px;border:1px solid #c9d6cd;border-radius:10px}
 .push form button{flex:none}.push form label{flex:1}
@@ -710,6 +715,8 @@ function tickRest(){
   line.hidden=true;
   box.querySelector('strong').textContent=restMessage(p,false);
   box.parentElement.querySelector('[data-setpush]').hidden=false;
+  const active=box.parentElement.querySelector('[data-tapset]');
+  if(active)active.disabled=false;
   if(box.getClientRects().length&&document.visibilityState==='visible')signal=true
  });
  if(signal){
@@ -754,6 +761,15 @@ function pushPlan(d){
  return {plan,reps:[],feel:''}
 }
 function pushText(p){return pushSum(p.reps)+' flexiones · '+p.reps.join(' + ')+(p.feel?'':' · en curso')}
+function setTiles(p,waiting){
+ const i=p.reps.length;
+ return p.plan.map((n,j)=>{
+  const done=j<i,active=j===i&&!p.feel,count=done?p.reps[j]:n;
+  const label='Serie '+(j+1)+' · '+count+(count===1?' flexión':' flexiones');
+  return '<button type="button" class="'+(done?'past':active?'now':'')+'" '+(active?'data-tapset="'+n+'" ':'')+(!active||waiting?'disabled ':'')+
+   'aria-label="'+(done?'Completada · ':active?'Registrar · ':'Pendiente · ')+label+'"><small>S'+(j+1)+'</small><b>'+(done?'✓ <s>'+count+'</s>':count)+'</b></button>'
+ }).join('')
+}
 function pushView(d,r,task){
  const recovery=state.daily[dayShift(d,-1)]?.push?.reps.length&&!r.push;
  const p=r.push||pushPlan(d),i=p.reps.length,done=pushSum(p.reps),target=pushSum(p.plan);
@@ -763,10 +779,10 @@ function pushView(d,r,task){
  if(r.rest||r[2]&&!r.push)return html+task(r.rest?'rest':2,r.rest?'Descanso previsto':'Otro ejercicio registrado',true)+'</section>';
  if(recovery)return html+'<p>Ayer trabajaste las flexiones. Hoy toca recuperar. La próxima propuesta suma '+target+' en series de '+p.plan.join(' · ')+'.</p>'+task('rest','Registrar descanso',false)+'</section>';
  html+='<div class="pushCard"><div class="pushTop"><b>'+(p.feel?'Sesión registrada':i<p.plan.length?'Serie '+(i+1)+' de '+p.plan.length:'Series registradas')+'</b><span>'+done+' / '+target+' hoy</span></div>'+
- '<progress max="'+target+'" value="'+done+'"></progress><div class="sets">'+p.plan.map((n,j)=>'<div class="'+(j<i?'past':j===i&&!p.feel?'now':'')+'"><small>S'+(j+1)+'</small><b>'+(j<i?'✓ '+p.reps[j]:n)+'</b></div>').join('')+'</div>';
+ '<progress max="'+target+'" value="'+done+'"></progress><div class="sets">'+setTiles(p,d===todayISO()&&remaining(p)>0)+'</div>';
  if(p.feel)html+='<p>'+(done>=100?'¡Llegaste a 100! ': '¡Buen trabajo! ')+done+' flexiones. Mañana toca recuperar.</p><p>Próxima sesión · '+pushPlan(dayShift(d,1)).plan.join(' · ')+'</p><button data-push="edit">Editar sesión</button>';
  else{
- if(i<p.plan.length)html+=restPanel(d,p)+'<form '+(remaining(p)&&d===todayISO()?'hidden ':'')+'data-setpush="'+i+'"><label>Repeticiones hechas<input required type="number" min="1" max="100" inputmode="numeric" value="'+p.plan[i]+'"></label><button>Guardar serie '+(i+1)+'</button></form>';
+ if(i<p.plan.length)html+=restPanel(d,p)+'<div '+(remaining(p)&&d===todayISO()?'hidden ':'')+'data-setpush="'+i+'"><p>Toca S'+(i+1)+' para registrar '+p.plan[i]+(p.plan[i]===1?' flexión.':' flexiones.')+'</p><details><summary>Otra cantidad</summary><form><label>Repeticiones hechas<input required type="number" min="1" max="100" inputmode="numeric" placeholder="Ej. '+p.plan[i]+'"></label><button>Guardar S'+(i+1)+'</button></form></details></div>';
  if(i)html+='<button data-push="undo">Deshacer última serie</button><p><b>Cerrar sesión · ¿Cómo te fue?</b></p><div class="effort"><button data-push="easy">Fácil</button><button data-push="same">Justo</button><button data-push="hard">Difícil</button></div><small>Al elegir, guardas el entrenamiento y ganas 10 XP, incluso si terminaste antes.</small>';
  html+='<p>Descansa entre series. Siéntete libre de hacer menos. Para si hay dolor o pierdes la técnica.</p>'
  }
@@ -804,7 +820,15 @@ function bindPush(root){
   box.querySelector('[data-skip]').onclick=()=>changeRest(d,until,false);
   tickRest()
  }
- if(f)f.onsubmit=e=>{e.preventDefault();if(remaining(state.daily[d]?.push))return;enableChime();savePush(d,'set',f.querySelector('input').valueAsNumber,Number(f.dataset.setpush))};
+ if(f){
+  const tap=root.querySelector('[data-tapset]'),form=f.querySelector('form');
+  const record=value=>{
+   if(f.hidden||remaining(state.daily[d]?.push)||!pushValid(value))return;
+   enableChime();savePush(d,'set',value,Number(f.dataset.setpush))
+  };
+  if(tap)tap.onclick=()=>record(Number(tap.dataset.tapset));
+  form.onsubmit=e=>{e.preventDefault();record(form.querySelector('input').valueAsNumber)}
+ }
  if(m)m.onsubmit=e=>{e.preventDefault();savePush(d,'max',m.querySelector('input').valueAsNumber)};
  root.querySelectorAll('[data-push]').forEach(b=>b.onclick=()=>savePush(d,b.dataset.push))
 }

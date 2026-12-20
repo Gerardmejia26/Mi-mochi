@@ -233,3 +233,28 @@ assert.ok(run("!state.daily[quickDate].push.until&&!routine().includes('data-clo
 run("savePush(quickDate,'undo');savePush(quickDate,'undo');savePush(quickDate,'set',12,2);savePush(quickDate,'hard')");
 assert.ok(run("!state.daily[quickDate].push.until&&routineCount(state.daily[quickDate])===1"));
 console.log('PASS rest timer, reload, extend, skip, next set, single cue, undo and finish')
+
+assert.ok(run(`(()=>{
+ state=validateBackup(initial());todayISO=()=> '2027-03-01';quickDate=todayISO();
+ const d=quickDate;
+ function buttons(index,n){
+  const tap={dataset:{tapset:String(n)}},form={querySelector:()=>({valueAsNumber:7})};
+  const f={dataset:{setpush:String(index)},querySelector:()=>form};
+  bindPush({querySelector:q=>({'[data-tapset]':tap,'[data-setpush]':f})[q],querySelectorAll:()=>[]});
+  return {tap,form}
+ }
+ const first=buttons(0,10);
+ first.tap.onclick();first.tap.onclick();
+ const session=state.daily[d].push;
+ if(session.reps.join()!=='10'||!remaining(session)||!routine().includes('✓ <s>10</s>'))return false;
+ const second=buttons(1,10);
+ second.tap.onclick();
+ if(session.reps.length!==1)return false;
+ changeRest(d,session.until,false);
+ first.tap.onclick();
+ second.form.onsubmit({preventDefault(){}});
+ if(session.reps.join()!=='10,7'||!routine().includes('✓ <s>7</s>')||!remaining(session))return false;
+ savePush(d,'undo');
+ return session.reps.join()==='10'&&routine().includes('data-tapset="10" aria-label="Registrar · Serie 2')
+})()`));
+console.log('PASS one-tap sets, duplicate guard, rest lock, manual amount and undo')
