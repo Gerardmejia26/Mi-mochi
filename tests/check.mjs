@@ -304,3 +304,28 @@ assert.ok(run(`(()=>{
  return flexStats(d).record===50&&!flexChart(d).includes('Meta alcanzada')
 })()`));
 console.log('PASS daily chart, weekly peaks vs totals, date navigation, partial reps, goal and undo')
+
+assert.ok(run(`(()=>{
+ state=validateBackup(initial());const d='2027-05-08';quickDate=d;todayISO=()=>d;
+ moveFolded=true;
+ if(routine().includes('class="movement" open')||!routine().includes('Práctica libre'))return false;
+ moveFolded=false;
+ if(!routine().includes('class="movement" open')||activities().length!==6)return false;
+ const base=validateBackup(state);
+ routineSave('free',{type:'run',minutes:25});
+ if(routineCount(state.daily[d])!==1||routineRecord(d,'training').amount!==25||flexStats(d).record!==0)return false;
+ const restored=mergeStates(base,state,base).state;
+ if(restored.daily[d].free.type!=='run')return false;
+ routineSave('free',{type:'other',name:'<Yoga>',minutes:null});
+ state=validateBackup(state);
+ if(!logView().includes('&lt;Yoga&gt;')||routine().includes('<Yoga>'))return false;
+ routineSave('unfree');routineSave('rest');routineSave('free',{type:'bike'});
+ if(state.daily[d].rest||routineCount(state.daily[d])!==1)return false;
+ savePush(d,'set',9,0);state=validateBackup(state);
+ if(!state.daily[d].free||flexStats(d).record!==9||routineCount(state.daily[d])!==1)return false;
+ savePush(d,'same');routineSave('free',{type:'lift',minutes:30});
+ if(routineCount(state.daily[d])!==1||!routineRecord(d,'training').note.includes('9 flexiones'))return false;
+ routineSave('unfree');
+ return !!state.daily[d][2]&&routineCount(state.daily[d])===1&&!cleanActivity({type:'bad'})&&!cleanActivity({type:'lift',minutes:-1})
+})()`));
+console.log('PASS training collapse, free activity, backup, merge, XP, undo and independent reps')

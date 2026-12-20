@@ -271,6 +271,28 @@ body>header{padding-inline:10px;gap:7px}
 .flexCol[aria-pressed=true] .flexLabel{color:#ffb969;font-weight:bold}
 .flexInfo{font-size:12px;color:#dae2e7;line-height:1.5;margin-top:10px}
 .flexChart>button{font-size:13px;color:#8be9cc}
+.agenda details.movement{margin:18px 0;padding:0 0 15px;min-width:0}
+.agenda .movement>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;list-style:none;overflow-wrap:anywhere}
+.movement>summary::-webkit-details-marker{display:none}
+.movement>summary b{font:600 20px/1.3 Georgia,serif;letter-spacing:-.6px}
+.movement>summary small{display:block;margin:4px 0 0 35px}
+.movement>summary em{background:#fbe5ce;color:#894324}
+.foldArrow{display:grid;place-items:center;flex:none;background:#edf2e9;border-radius:50%;font-size:22px;width:36px;height:36px;padding-bottom:7px}
+.movement[open] .foldArrow{transform:rotate(180deg)}
+.moveTabs{display:flex;padding:4px;background:#edf1ea;border-radius:14px;gap:3px}
+.moveTabs button{flex:1;border:0;background:transparent;font-size:13px;min-height:44px;padding:6px}
+.moveTabs [aria-pressed=true]{background:#064c3c;color:white}
+.movement [data-panel][hidden],.freeForm [hidden]{display:none!important}
+.habitBox .freeForm{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+.sportGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.sportGrid label{position:relative;cursor:pointer}
+.sportGrid span{display:grid;justify-items:center;gap:7px;padding:14px 0;background:#f7f9f4;border:1px solid #dbe5da;border-radius:15px;font-size:clamp(11px,3vw,13px);font-weight:600}
+.sportGrid svg{width:27px;height:27px}
+.freeForm .sportGrid input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer;margin:0}
+.sportGrid input:checked+span,.freeDone{color:#064c3c;background:#dbf2e6;border-color:#258460}
+.sportGrid input:focus-visible+span{outline:2px solid #226457}
+.freeForm>label input,.freeForm button{min-height:44px;border:1px solid #dbe5da;border-radius:11px;margin-top:5px}
+.freeForm .primary{background:#064c3c;color:white}.freeDone{padding:12px;border-radius:12px;overflow-wrap:anywhere}
 </style></head>
 <body>
 <noscript><div class="noscript"><strong>ATLAS necesita JavaScript.</strong> Esta vista previa no ejecuta el calendario. Abre el enlace web de ATLAS en Safari o Chrome para utilizarlo.</div></noscript>
@@ -374,6 +396,7 @@ function logView(){
  const list=catalog();
  return '<details class="journal"><summary>Mi historial · '+dates.length+' días</summary><p>'+status+'</p><button data-export>Exportar respaldo</button><div class="entries">'+dates.map(d=>{
   const r=state.daily[d],items=list.filter(m=>r[m.key]).map(m=>esc(m.name)+(r.times?.[m.key]?' · '+r.times[m.key]:''));
+  if(r.free)items.push(esc(activityText(r.free)));
   if(r.push)items.push(pushText(r.push));else if(r[2]||r.rest)items.push(r.rest?'Descanso previsto':'Ejercicio');
   if(r.cost!=null)items.push('Gastos · '+money(r.cost));
   else if(r[3])items.push('Gastos revisados');
@@ -429,9 +452,10 @@ result.charm=Number.isInteger(o.charm)&&o.charm>=0&&o.charm<5?o.charm:0;
  if(Array.isArray(r.plan))v.plan=[...new Set(r.plan.filter(k=>keys.has(k)))];
  if(r.times)v.times=Object.fromEntries(Object.entries(r.times).filter(([k,a])=>keys.has(k)&&goodTime(a)));
  if(Number.isInteger(r.goal)&&r.goal>=2&&r.goal<=keys.size+2)v.goal=r.goal;
+ const free=cleanActivity(r.free);if(free)v.free=free;
  const session=readPush(r.push);
  if(session){v.push=session;v[2]=!!session.feel}
- else if(r.rest===true&&!v[2])v.rest=true;
+ else if(!free&&r.rest===true&&!v[2])v.rest=true;
  if(Number.isSafeInteger(r.budget)&&r.budget>0&&r.budget<1e10)v.budget=r.budget;
  }
  return result}
@@ -440,6 +464,7 @@ function routineRecord(date,a){
  if(!r||!validDate(date)||date>todayISO())return null;
  const meds=medCount(r);
  if(a==='habits'&&meds)return {status:meds>=(r.plan?.length??enabled().length)?'done':'partial',amount:meds,note:'Mochi · Suplementos'};
+ if(a==='training'&&r.free)return {status:'done',amount:r.free.minutes,note:activityText(r.free)+(r.push?' · '+pushText(r.push):'')};
  if(a==='training'&&r.push)return {status:r.push.feel?'done':'partial',amount:null,note:pushText(r.push)};
  if(a==='training'&&(r[2]||r.rest))return {status:'done',amount:null,note:r.rest?'Mochi · Descanso planificado':'Mochi · Ejercicio'};
  if(a==='finance'&&(r[3]||r.cost!=null))return {status:'done',amount:null,note:'Mochi · '+(r.cost==null?'Gastos revisados':'Gastos del día '+money(r.cost))};
@@ -592,7 +617,7 @@ function dayShift(date,amount){const d=new Date(date+'T12:00:00Z');d.setUTCDate(
 function routineDate(){const t=todayISO();return t<'2027-01-01'?t:quickDate}
 function target(r){return 2+planned(todayISO(),r).length}
 function medCount(r){return slots.filter(k=>r[k]).length+Object.keys(r).filter(k=>k.startsWith('s_')&&r[k]===true).length}
-function routineCount(r){return medCount(r)+[r[2]||r.rest,r[3]||r.cost!=null].filter(Boolean).length}
+function routineCount(r){return medCount(r)+[r.free||r[2]||r.rest,r[3]||r.cost!=null].filter(Boolean).length}
 function petStats(book,t,hard){
  const dates=Object.keys(book).filter(k=>k<=t&&routineCount(book[k])).sort();
  let last='',run=0,best=0,stars=0,recover=0,comebacks=0,wins=0,full=0;
@@ -620,7 +645,7 @@ function petStats(book,t,hard){
  if(asleep)recover=3;
  const today=book[t]||{},n=routineCount(today);
  const life=Math.max(0,(recover&&!asleep?100-recover*20:100)-idle*(hard?50:34));
- const energy=Math.min(100,Math.max(10,40-idle*10)+n*10+(today[2]||today.rest?40:0));
+ const energy=Math.min(100,Math.max(10,40-idle*10)+n*10+(today.free||today[2]||today.rest?40:0));
  stars=dates.length+full*2+wins*30;
  return {run,best,stars,life,energy,recover,asleep,comebacks,wins,full,days:dates.length}
 }
@@ -640,8 +665,8 @@ function world(p,xp,img,t){
  const phase=p.days>=90?'Celeste':p.best>=7?'Exploradora':'Brote';
  const name=state.frog?'Sapedro':'Dinolivia',i=charms[state.charm][1]<=p.stars?state.charm:0;
  const next=charms.find(c=>c[1]>p.stars);
- const mood=p.asleep?'En pausa':p.recover?'Volviendo':complete?'Radiante':v.rest?'En calma':v[2]?'Con energía':night?'Con sueño':active?'Feliz':'Curiosa';
- const words=p.asleep?'Estoy dormido. Una misión de hoy me despierta.':p.recover?'¡Volviste! Vamos de a poquito.':complete?(p.days===90?'¡Noventa días juntas! Encendiste mi cielo.':p.run===7?'¡Una semana juntas! Mira las flores que salieron.':'¡Día completo! Ya llevamos '+p.full+'. ¿Me das una caricia?'):v.rest?'Me gusta cuando hacemos una pausa juntas.':v[2]?'¡Me dieron ganas de saltar contigo!':v.cost!=null?(v.cost===0?'¡Día sin gastos! Ya lo anoté en nuestro mapa.':'Gastos anotados. Gracias por hacer las cuentas conmigo.'):active?'Ya empezamos. ¿Qué te queda fácil ahora?':night?'Antes de dormir, ¿revisamos los gastos de hoy?':p.run?'¡Llevamos '+p.run+(p.run===1?' día':' días')+'! Un paso hoy mantiene nuestra racha.':'¡Hola! Tócame para saludar.';
+ const mood=p.asleep?'En pausa':p.recover?'Volviendo':complete?'Radiante':v.rest?'En calma':(v.free||v[2])?'Con energía':night?'Con sueño':active?'Feliz':'Curiosa';
+ const words=p.asleep?'Estoy dormido. Una misión de hoy me despierta.':p.recover?'¡Volviste! Vamos de a poquito.':complete?(p.days===90?'¡Noventa días juntas! Encendiste mi cielo.':p.run===7?'¡Una semana juntas! Mira las flores que salieron.':'¡Día completo! Ya llevamos '+p.full+'. ¿Me das una caricia?'):v.rest?'Me gusta cuando hacemos una pausa juntas.':(v.free||v[2])?'¡Me dieron ganas de saltar contigo!':v.cost!=null?(v.cost===0?'¡Día sin gastos! Ya lo anoté en nuestro mapa.':'Gastos anotados. Gracias por hacer las cuentas conmigo.'):active?'Ya empezamos. ¿Qué te queda fácil ahora?':night?'Antes de dormir, ¿revisamos los gastos de hoy?':p.run?'¡Llevamos '+p.run+(p.run===1?' día':' días')+'! Un paso hoy mantiene nuestra racha.':'¡Hola! Tócame para saludar.';
  const meter=(a,b)=>'<label>'+a+' <b>'+b+'%</b><progress max="100" value="'+b+'"></progress></label>';
  return `<div class="habitat ${night?'night':evening?'dusk':''} ${p.asleep?'nap':''} ${p.days>=90?'sky':p.best>=7?'bloom':''}">
  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="keyPet" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 13 -13 1 0"/></filter></svg>
@@ -770,7 +795,7 @@ function tickRest(){
   box.parentElement.querySelector('[data-setpush]').hidden=false;
   const active=box.parentElement.querySelector('[data-tapset]');
   if(active)active.disabled=false;
-  if(box.getClientRects().length&&document.visibilityState==='visible')signal=true
+  if(document.visibilityState==='visible'&&(box.getClientRects().length||box.closest?.('.movement')?.getClientRects().length))signal=true
  });
  if(signal){
   const bubble=document.querySelector(isMobile()?'#mobileContent .say':'#quickPanel .say');
@@ -924,14 +949,74 @@ function bindChart(root){
   box.innerHTML=flexChart(d)
  }
 }
+function activities(){
+ return [
+ ['run','Correr','M16 4a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M5 10l3-4 6 1 3 5h4M14 7l-4 7 5 3-1 5M10 14l-3 4H2'],
+ ['lift','Pesas','M2 10v4m3-7v10m3-8v6m0-3h8m0-3v6m3-8v10m3-7v4'],
+ ['stretch','Flexibilidad','M9 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M3 10l8-1 9-6M11 9l2 6-9 6m9-6 8 6'],
+ ['walk','Caminar','M11 4a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M5 14l2-5 5-2 3 5 4 1M12 7l-2 7 5 3 2 5M10 14l-1 4-4 4'],
+ ['bike','Bicicleta','M1 16a4 4 0 1 0 8 0a4 4 0 1 0-8 0M15 16a4 4 0 1 0 8 0a4 4 0 1 0-8 0M5 16l4-8 3 8H5m7 0 5-8H9m10 8-3-12h-3M7 6h3'],
+ ['other','Otra','M12 5v14M5 12h14']
+ ]
+}
+function cleanActivity(a){
+ if(!a||!activities().some(x=>x[0]===a.type))return null;
+ const minutes=a.minutes??null;
+ if(minutes!==null&&(!Number.isInteger(minutes)||minutes<1||minutes>1440))return null;
+ return {type:a.type,minutes,name:a.type==='other'?cleanText(a.name,50).trim():''}
+}
+function activityText(a){
+ return (a.name||activities().find(x=>x[0]===a.type)[1])+(a.minutes?' · '+a.minutes+' min':'')
+}
+let moveFolded=false,moveDay='',moveTab='';
+try{moveFolded=localStorage.getItem(KEY+'.folded')==='1'}catch{}
+function trainingView(d,r,task){
+ const a=r.free,free=moveDay===d?moveTab==='free':!!a;
+ const brief=[r.push?pushSum(r.push.reps)+' flexiones':'',a?esc(activityText(a)):'',r.rest?'Descanso previsto':r[2]&&!r.push?'Ejercicio':''].filter(Boolean).join(' · ');
+ const choices=activities().map(([key,title,path])=>`<label><input type="radio" name="kind" value="${key}" required ${a?.type===key?'checked':''}><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>${title}</span></label>`).join('');
+ return `<details class="movement" ${moveFolded?'':'open'}><summary><span><b><em>02</em> Entrenamiento</b><small>${brief||'Reto de flexiones o práctica libre'}</small></span><span class="foldArrow" aria-hidden="true">⌄</span></summary>
+ <div class="moveTabs"><button type="button" data-move="push" aria-pressed="${!free}">Reto de flexiones</button><button type="button" data-move="free" aria-pressed="${free}">Práctica libre</button></div>
+ <div data-panel="push" ${free?'hidden':''}>${pushView(d,r,task)}</div>
+ <div data-panel="free" ${free?'':'hidden'}>
+ ${a?'<p class="freeDone">✓ '+esc(activityText(a))+' · Guardado</p>':'<p>¿Qué hiciste hoy?</p>'}
+ <form class="freeForm">
+ <div class="sportGrid" role="radiogroup" aria-label="Actividad">${choices}</div>
+ <label ${a?.type==='other'?'':'hidden'}>Actividad<input name="custom" maxlength="50" placeholder="Ej. Natación" value="${esc(a?.name||'')}"></label>
+ <label>Minutos <small>· opcional</small><input type="number" min="1" max="1440" name="minutes" inputmode="numeric" placeholder="Ej. 30" value="${a?.minutes||''}"></label>
+ <button class="primary">${a?'Actualizar práctica':'Guardar práctica'}</button>
+ ${a?'<button type="button" data-free-remove>Deshacer registro</button>':''}</form>
+ <small>${r.rest?'Guardar sustituye el descanso de hoy. ':''}El movimiento suma 10 XP una sola vez al día. Las rondas del reto se conservan.</small></div></details>`
+}
+function bindTraining(root){
+ const box=root.querySelector('.movement');if(!box)return;
+ const d=routineDate(),form=box.querySelector('.freeForm');
+ box.ontoggle=()=>{
+  if(!box.isConnected||!box.getClientRects().length)return;
+  moveFolded=!box.open;
+  try{localStorage.setItem(KEY+'.folded',moveFolded?'1':'0')}catch{}
+ };
+ box.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{
+  moveDay=d;moveTab=b.dataset.move;
+  box.querySelectorAll('[data-move]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  box.querySelectorAll('[data-panel]').forEach(x=>x.hidden=x.dataset.panel!==moveTab)
+ });
+ form.onchange=()=>{form.elements.custom.parentElement.hidden=form.elements.kind.value!=='other'};
+ form.onsubmit=e=>{
+  e.preventDefault();if(d!==routineDate())return;
+  const {kind,minutes,custom}=form.elements;
+  routineSave('free',{type:kind.value,minutes:minutes.value?minutes.valueAsNumber:null,name:custom.value})
+ };
+ const undo=form.querySelector('[data-free-remove]');
+ if(undo)undo.onclick=()=>{if(d===routineDate())routineSave('unfree')}
+}
 function pushView(d,r,task){
  const recovery=state.daily[dayShift(d,-1)]?.push?.reps.length&&!r.push;
  const p=r.push||pushPlan(d),i=p.reps.length,done=pushSum(p.reps),target=pushSum(p.plan);
  const best=Object.entries(state.daily).reduce((v,[k,row])=>k<=d&&row.push?.reps.length?Math.max(v,pushSum(row.push.reps)):v,0);
  const settings=!i?'<details><summary>Máximo en una serie · '+(state.pushMax||30)+'</summary><form data-maxpush><label>Flexiones seguidas<input type="number" inputmode="numeric" required min="1" max="100" value="'+(state.pushMax||30)+'"></label><button>Actualizar</button></form></details>':'';
- let html='<section class="push"><div class="groupTitle"><b><em>02</em> Reto de flexiones</b><small>Meta · 100 en total</small></div><section class="flexChart" aria-label="Progreso de flexiones" data-flex-chart>'+flexChart(d)+'</section>';
+ let html='<section class="push"><section class="flexChart" aria-label="Progreso de flexiones" data-flex-chart>'+flexChart(d)+'</section>';
  if(r.rest||r[2]&&!r.push)return html+task(r.rest?'rest':2,r.rest?'Descanso previsto':'Otro ejercicio registrado',true)+workoutWeek(d,r,'')+'</section>';
- if(recovery)return html+'<p>Ayer trabajaste las flexiones. Hoy toca recuperar. La próxima propuesta suma '+target+' en series de '+p.plan.join(' · ')+'.</p>'+task('rest','Registrar descanso',false)+workoutWeek(d,r,'')+'</section>';
+ if(recovery)return html+'<p>Ayer trabajaste las flexiones. Hoy toca recuperar. La próxima propuesta suma '+target+' en series de '+p.plan.join(' · ')+'.</p>'+(r.free?'':task('rest','Registrar descanso',false))+workoutWeek(d,r,'')+'</section>';
  const head=html;html='<div class="pushCard"><div class="pushTop"><b>'+(p.feel?'Sesión registrada':i<p.plan.length?'Ronda '+(i+1)+' de '+p.plan.length:'Series registradas')+'</b><span>'+done+' / '+target+' hoy</span></div>'+
  '<progress max="'+target+'" value="'+done+'"></progress><div class="sets">'+setTiles(p,d===todayISO()&&remaining(p)>0)+'</div>';
  if(p.feel)html+='<p>'+(done>=100?'¡Llegaste a 100! ': '¡Buen trabajo! ')+done+' flexiones. Mañana toca recuperar.</p><p>Próxima sesión · '+pushPlan(dayShift(d,1)).plan.join(' · ')+'</p><button data-push="edit">Editar sesión</button>';
@@ -941,7 +1026,7 @@ function pushView(d,r,task){
  html+='<p>Descansa entre series. Siéntete libre de hacer menos. Para si hay dolor o pierdes la técnica.</p>'
  }
  html+='<p><b>Récord por sesión · '+best+' / 100</b></p></div>';
- return head+(p.five?workoutWeek(d,r,html):html+workoutWeek(d,r,''))+settings+(!i?'<div class="choice">'+task('rest','Descanso previsto',false)+task(2,'Otro ejercicio',false)+'</div>':'')+'</section>'
+ return head+(p.five?workoutWeek(d,r,html):html+workoutWeek(d,r,''))+settings+(!i&&!r.free?task('rest','Descanso previsto',false):'')+'</section>'
 }
 function savePush(d,action,value,index){
  if(d!==routineDate()||d>todayISO()||loadingProblem)return;
@@ -1003,12 +1088,12 @@ function routine(){
   if(k>t)continue;
   const n=routineCount(v);xp+=10*n;
   if(n&&k>last)last=k;
-  if(k.startsWith(month)){total+=v.cost||0;if(v[2])sessions++}
+  if(k.startsWith(month)){total+=v.cost||0;if(v.free||v[2])sessions++}
   if(k.startsWith(d.slice(0,4))&&n){yearDays++;if(n===(v.goal||target(v)))complete++}
  }
  const n=routineCount(r),p=petStats(book,t,state.hard);
  const items=planned(d,r),goal=items.length+2,next=items.find(m=>!r[m.key]);
- const caption=d>t?'Vista previa':next?'Por registrar · '+esc(next.time)+' · '+esc(next.name):!(r[2]||r.rest)?(r.push?'Flexiones · '+pushSum(r.push.reps)+' registradas':book[dayShift(d,-1)]?.push?'Recuperación · registra tu descanso':'Reto de flexiones · '+pushSum(pushPlan(d).plan)+' propuestas'):!(r[3]||r.cost!=null)?'Registra los gastos del día':'¡Completaste todas tus misiones!';
+ const caption=d>t?'Vista previa':next?'Por registrar · '+esc(next.time)+' · '+esc(next.name):!(r.free||r[2]||r.rest)?(r.push?'Flexiones · '+pushSum(r.push.reps)+' registradas':book[dayShift(d,-1)]?.push?'Recuperación · registra tu descanso':'Elige el reto de flexiones o una práctica libre'):!(r[3]||r.cost!=null)?'Registra los gastos del día':'¡Completaste todas tus misiones!';
  const dateText=new Intl.DateTimeFormat('es-CO',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
  const intro=`<div class="dayTitle"><div><small>${dateText}</small><h1>${d===t?'Tu ruta de hoy':'Tu ruta del día'}</h1><div class="caption" aria-live="polite">${caption}</div></div><div class="dial" style="--pct:${Math.min(100,100*n/goal)}%"><b>${n}/${goal}</b><small>Misiones</small></div></div>`;
  const task=(key,label,done,time)=>`<button class="task" data-rt="${key}" aria-label="${label}${time?' · '+time:''}" aria-pressed="${!!done}"><i aria-hidden="true">${done?'✓':''}</i>${time?'<time>'+time+'</time>':''}<span>${label}</span></button>`;
@@ -1022,7 +1107,7 @@ function routine(){
  (state.legacyDays?'<p>Mi Mochi original · '+state.legacyDays+' días completos</p>':'')+
  '<small>Marca solo las tomas realizadas según tus indicaciones.</small>'+
  alertPanel()+
- pushView(d,r,task)+
+ trainingView(d,r,task)+
  '<div class="groupTitle"><b><em>03</em> Gastos</b><small>'+(r.cost!=null?'✓ '+(r.cost?money(r.cost):'Sin gastos'):r[3]?'✓ Gastos revisados' : 'Cierre del día')+'</small></div>'+
  form('costForm','Total del día en COP',r.cost)+
  (r.cost==null?task('zero','Hoy no gasté',false):'<button data-rt="clear">Quitar registro del gasto</button>')+
@@ -1039,7 +1124,11 @@ function routineSave(k,cost){
  else if(d<=todayISO()){
   if(['cost','budget'].includes(k)&&(!Number.isSafeInteger(cost)||cost<0||cost>=1e10))return;
   const r=((state.daily??={})[k==='budget'?d.slice(0,7)+'-01':d]??={});
-  if(k==='budget'){if(cost)r.budget=cost;else delete r.budget}
+  if(k==='free'){
+   const a=cleanActivity(cost);if(!a)return;
+   r.free=a;r.rest=false;if(!r.push)r[2]=false
+  }else if(k==='unfree')delete r.free;
+  else if(k==='budget'){if(cost)r.budget=cost;else delete r.budget}
   else if(k==='cost'||k==='zero'){r.cost=k==='zero'?0:cost;r[3]=true}
   else if(k==='clear'){delete r.cost;r[3]=false}
   else {r[k]=!r[k];if(k==='rest')r[2]=false;if(k==='2')r.rest=false}
@@ -1056,9 +1145,10 @@ function routineSave(k,cost){
   const bubble=document.querySelector(isMobile()?'#mobileContent .say':'#quickPanel .say');
   if(bubble&&!now.recover&&now.full===old.full&&d===todayISO()){
    if(slots.includes(Number(k))||String(k).startsWith('s_'))bubble.textContent=enabled().every(j=>state.daily[d][j])?'¡Rutina registrada! Me gusta que te cuides.':'Anotado. Vamos a tu ritmo.';
+   if(k==='free')bubble.textContent='¡Sumamos movimiento! Guardé tu práctica de hoy.';
    if(k==='cost'||k==='zero')bubble.textContent='¡Cuentas listas! Guardé el total de hoy.';
   }
-  let msg=now.days>=90&&old.days<90?'¡Etapa Celeste!':now.best>=7&&old.best<7?'¡El jardín floreció!':now.comebacks>old.comebacks?'¡Recuperamos la vitalidad!':now.full>old.full?'¡Día completo!':k==='2'?'¡Qué energía!':k==='rest'?'Descanso merecido':k==='cost'||k==='zero'?'Gastos al día':'¡Una misión más!';
+  let msg=now.days>=90&&old.days<90?'¡Etapa Celeste!':now.best>=7&&old.best<7?'¡El jardín floreció!':now.comebacks>old.comebacks?'¡Recuperamos la vitalidad!':now.full>old.full?'¡Día completo!':(k==='2'||k==='free')?'¡Qué energía!':k==='rest'?'Descanso merecido':k==='cost'||k==='zero'?'Gastos al día':'¡Una misión más!';
   const unlocked=charms.filter(c=>old.stars<c[1]&&now.stars>=c[1]).map(c=>c[0]);
   toast(msg+' · +10 XP'+(unlocked.length?' · '+unlocked.join(', '):''))
  }
@@ -1080,7 +1170,7 @@ function quickMarkup(){
 }
 function rerenderQuick(){if(isMobile())renderMobile();else renderQuickDesktop()}
 function bindQuick(root){
- bindPush(root);greet(root);bindBridge(root);bindSupplements(root);
+ bindTraining(root);bindPush(root);greet(root);bindBridge(root);bindSupplements(root);
  const exportBtn=root.querySelector('[data-export]');if(exportBtn)exportBtn.onclick=()=>download('Mochi_respaldo.json',state);
  root.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>routineSave(b.dataset.rt));
  const mf=root.querySelector('.meds');
@@ -1113,7 +1203,7 @@ const equal=(a,b)=>stable(a)===stable(b);
 function mergeStates(base,local,remote){
  const b=validateBackup(base||initial()),l=validateBackup(local),r=validateBackup(remote),conflicts=[];
  function mergeValue(b,l,r,key){if(equal(l,r))return clone(l);if(equal(l,b))return clone(r);if(equal(r,b))return clone(l);
-  if(key.endsWith('/push')){conflicts.push(key);return clone(l)}
+  if(key.endsWith('/push')||key.endsWith('/free')){conflicts.push(key);return clone(l)}
   if(l&&r&&typeof l==='object'&&typeof r==='object'&&!Array.isArray(l)&&!Array.isArray(r)&&(b===undefined||b&&typeof b==='object'&&!Array.isArray(b))){let v=Object.create(null);for(let k of new Set([...Object.keys(b||{}),...Object.keys(l),...Object.keys(r)])){const x=mergeValue(b?.[k],l[k],r[k],key+'/'+k);if(x!==undefined)v[k]=x}return v}
   conflicts.push(key);return clone(l);
  }
@@ -1160,7 +1250,7 @@ function saveBase(data,version){
  localStorage.setItem(BASE_KEY,JSON.stringify({data,rev:version}));
  base=clone(data);rev=version
 }
-function formBusy(){return dirty||$('modal').classList.contains('open')||document.activeElement?.matches?.('input,textarea,select')||document.querySelector('.newMed:not([hidden]),details[open] .meds')?.nodeType===1}
+function formBusy(){return dirty||$('modal').classList.contains('open')||document.activeElement?.matches?.('input,textarea,select')||document.querySelector('.newMed:not([hidden]),.supps details[open] .meds')?.nodeType===1}
 async function syncNow(){
  if(!CLOUD_URL||!deviceKey||busy||loadingProblem||!storageOK)return;
  const session=deviceKey;
