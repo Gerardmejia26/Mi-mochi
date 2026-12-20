@@ -338,8 +338,33 @@ body>header{padding-inline:10px;gap:7px}
 .rejoin{background:#fff1d8;border-radius:14px;padding:12px;margin:10px 0}.rejoin progress{display:block;accent-color:#a26719;width:100%;height:10px;margin:5px 0}
 .weekCompare{font-size:12px;color:#476450;margin-top:5px}
 @media(max-width:345px){body>header{gap:4px;padding-inline:5px}.header-actions #accountBtn,#progressBtn{font-size:11px;padding-inline:6px}}
+.mixArt{width:100%;aspect-ratio:170/154;display:block;overflow:hidden;pointer-events:none}
+.shadowMix{filter:brightness(.27) grayscale(1);opacity:.52}
+.habitBox .albumLink,#report .albumLink{display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:left;background:#eef1ff;width:100%;margin:11px 0 3px;border-radius:16px;padding:9px 13px;white-space:normal;color:#293761;border:1px solid #dfe3fa}
+.albumLink>span{flex:1}.albumLink .mixArt{width:58px}.albumLink strong{font-size:22px}
+.albumLink small{display:block;margin-top:3px}.albumLink progress,#album progress{width:100%;height:9px;display:block;accent-color:#606cce;margin:5px 0}
+.mixHistory{font-size:13px;margin:16px 0}.mixHistory .albumLink{margin-bottom:10px!important}
+.touchPet .mixArt{position:absolute;bottom:0;left:-10%;width:120%;filter:drop-shadow(0 4px 3px #123e3233);animation:mixBounce 3.8s infinite;transform-origin:50% 100%}
+@keyframes mixBounce{0%,60%,100%{transform:translateY(0) rotate(0)}68%{transform:translateY(-9px) rotate(4deg)}77%{transform:translateY(0)}84%{transform:translateY(-4px) rotate(-3deg)}}
+.reportQuote .mixArt,.restLine .mixArt{width:48px;flex:none}
+#album{background:#f7f8fe;color:#1e2e4a;border:0;border-radius:25px;max-width:96vw;width:655px;max-height:92dvh;overflow:auto;overscroll-behavior:contain;padding:0 20px 22px;box-shadow:0 14px 60px #14223844}
+#album::backdrop{background:#131d36ab;backdrop-filter:blur(4px)}
+#album .reportHead{background:#f7f8fe}#mixExit{width:42px;height:42px;font-size:21px;padding:0;border-radius:50%}
+.mixStats,.spotlight{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mixStats{font-size:15px}.mixStats span{font-weight:650;color:#4958a5}
+#album p{font-size:13px;line-height:1.4;margin:6px 0 13px}
+.spotlight{background:linear-gradient(125deg,#dcdfff,#fee7dd);padding:17px;border-radius:20px;margin-bottom:14px}
+.spotlight .mixArt{width:32%;flex:none}.spotlight>div{flex:1}
+.spotlight h3{font:600 23px/1.1 Georgia,serif;margin:5px 0;letter-spacing:-.5px}
+.spotlight small{font-size:10px;letter-spacing:1px;font-weight:bold}
+.spotlight button{background:#26365b;color:white;border:none;white-space:normal;border-radius:12px;min-height:42px}
+.mixGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.mixGrid button{min-width:0;border:1px solid #dee3ef;border-radius:15px;padding:9px 5px;background:white;white-space:normal}
+.mixGrid button[aria-pressed=true]{border-color:#6572c3;box-shadow:0 0 0 2px #6572c3 inset}
+.mixGrid b,.mixGrid small{display:block;margin-top:4px;font-size:13px;overflow-wrap:anywhere}.mixGrid small{font-size:11px;color:#536382}
+@media(max-width:520px){.mixGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#album{padding-inline:12px}.spotlight{padding:12px}.spotlight h3{font-size:19px}.mixGrid b{font-size:12px}.petline strong{font-size:17px}.petline{gap:4px}.petline span{font-size:11px}}
 </style></head>
-<body>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="mixMask0" clipPathUnits="userSpaceOnUse"><path d="M36 88Q6 74 26 60Q34 54 52 54Q62 54 52 41Q31 52 33 31Q37 37 49 32Q54 32 54 38Q74 56 51 60Q6 60 38 82L59 71Q81 54 84 44L103 23Q128 5 141 42Q157 43 144 75L134 65L131 90Q125 100 114 97L124 116Q142 125 137 141Q99 149 95 124L92 113L80 114Q90 122 87 132Q55 143 58 113L49 122Q62 140 37 139Q0 136 22 96L33 98Z"/></clipPath><clipPath id="mixMask1" clipPathUnits="userSpaceOnUse"><path d="M234 78L228 57Q224 75 216 65L217 49Q213 33 227 27Q235 27 227 45Q262 13 288 26Q276 7 298 14Q312 24 299 31Q315 58 294 82L270 84L269 100Q279 84 286 90Q288 107 269 109L259 120Q279 115 266 148Q246 152 245 137Q226 137 226 121L232 105L226 102L218 126Q206 141 194 125Q194 114 210 123Q208 94 225 95Z"/></clipPath><clipPath id="mixMask2" clipPathUnits="userSpaceOnUse"><path d="M388 31Q400 -9 405 22L416 21Q433 -13 435 27Q451 47 430 61Q441 64 446 45Q464 42 457 61L438 71L460 90Q468 88 473 70Q494 67 480 104L462 116L446 124Q450 136 424 133Q410 159 396 150Q392 138 411 133L410 125Q379 121 395 99Q379 91 399 80L395 63Q373 58 388 31Z"/></clipPath><clipPath id="mixMask3" clipPathUnits="userSpaceOnUse"><path d="M554 79Q531 29 568 16L575 16Q617 -3 635 50Q664 54 636 90L638 102Q652 105 644 114L638 110Q637 128 613 147L592 149L591 130L575 122Q537 147 554 108Q542 86 564 85Z"/></clipPath><clipPath id="mixMask4" clipPathUnits="userSpaceOnUse"><path d="M29 211L37 190Q45 167 53 183Q69 159 72 181L94 179Q111 175 101 198L124 217L145 198Q151 213 137 241Q153 264 136 270L118 264L112 276L94 271Q90 304 60 284L58 269L39 278Q15 273 40 253Q1 226 29 211Z"/></clipPath><clipPath id="mixMask5" clipPathUnits="userSpaceOnUse"><path d="M215 215Q206 190 234 191Q245 168 262 203L278 216Q266 171 300 176Q332 186 307 196L292 222Q304 224 303 239Q326 245 315 279L297 290L294 258Q263 281 225 265L190 290Q188 260 224 246Q198 252 193 233Q192 225 215 230Z"/></clipPath><clipPath id="mixMask6" clipPathUnits="userSpaceOnUse"><path d="M396 235Q375 217 411 191Q437 150 448 163Q502 152 434 200Q451 214 444 231L476 210Q502 248 449 278Q456 304 410 304L405 296L419 284L398 253Q386 249 396 235Z"/></clipPath><clipPath id="mixMask7" clipPathUnits="userSpaceOnUse"><path d="M562 248Q525 227 571 196Q590 165 624 174Q644 189 601 195L581 199Q636 198 646 232Q648 291 579 281L585 275Q560 268 562 248Z"/></clipPath><clipPath id="mixMask8" clipPathUnits="userSpaceOnUse"><path d="M47 378Q12 322 47 326Q107 300 111 347Q113 382 87 385L101 399L119 391L109 371L127 369Q138 329 146 374L132 391Q142 418 113 438Q151 433 121 451Q91 468 69 440L55 433Q26 444 22 423L40 425Z"/></clipPath><clipPath id="mixMask9" clipPathUnits="userSpaceOnUse"><path d="M223 362Q203 351 236 327Q269 320 260 355L280 364Q306 330 315 369Q314 402 289 391L297 408Q339 413 309 424L268 418Q310 444 279 450L250 433L218 413Q186 424 185 400L217 394Z"/></clipPath><clipPath id="mixMask10" clipPathUnits="userSpaceOnUse"><path d="M380 347Q378 315 401 332L427 328Q455 305 465 344Q490 346 473 392L460 398Q493 445 440 453L410 447Q367 440 385 417Q366 402 384 397Q352 371 380 347Z"/></clipPath><clipPath id="mixMask11" clipPathUnits="userSpaceOnUse"><path d="M548 360Q537 314 560 338L594 332Q626 288 622 360Q631 372 618 392L642 394L652 405Q677 414 651 448L616 450Q592 470 582 447Q535 469 537 430L547 417Q548 400 566 406L552 395Z"/></clipPath><clipPath id="mixMask12" clipPathUnits="userSpaceOnUse"><path d="M29 526L41 516Q24 492 52 519Q55 495 80 510L91 492Q137 473 127 530L143 564L125 573L130 589L90 582L83 593L65 570Q20 579 29 526Z"/></clipPath><clipPath id="mixMask13" clipPathUnits="userSpaceOnUse"><path d="M197 507Q192 485 241 474Q278 473 266 513L255 523L294 542L326 542Q322 570 288 559L303 587L280 597L262 580L271 594L255 599L236 577L224 565L213 565L228 523Q197 520 197 507Z"/></clipPath><clipPath id="mixMask14" clipPathUnits="userSpaceOnUse"><path d="M380 500Q376 471 407 479L426 479Q449 460 455 496L459 526Q479 491 480 518Q500 512 485 555L458 586L456 610L417 604L411 590L394 563Q365 542 393 546L398 541Q368 530 380 500Z"/></clipPath><clipPath id="mixMask15" clipPathUnits="userSpaceOnUse"><path d="M548 516Q543 473 564 500Q577 484 599 503L625 504Q655 497 639 519L661 550Q675 540 663 561L644 563Q666 604 620 601L604 592L614 576L580 573Q556 589 536 572L525 560L541 550Q532 532 548 516Z"/></clipPath><clipPath id="mixMask16" clipPathUnits="userSpaceOnUse"><path d="M29 679Q19 648 49 652L81 648Q97 619 118 656L111 671L106 694L120 700L129 681L149 697L144 703Q161 748 134 753L139 743L108 751L96 758L98 752L76 757L89 737L66 744L70 753L43 751L48 716Q22 702 29 679Z"/></clipPath><clipPath id="mixMask17" clipPathUnits="userSpaceOnUse"><path d="M201 686Q208 657 228 650Q259 606 255 642L278 654L282 680L307 664Q323 700 306 731L306 748L294 753L259 767L249 759L271 744Q237 742 237 715Q182 717 201 686Z"/></clipPath><clipPath id="mixMask18" clipPathUnits="userSpaceOnUse"><path d="M388 653L389 636L403 643L430 621L435 626L429 639L450 634L433 657L425 681L441 691Q441 660 469 674L467 712Q481 719 460 738L465 760L443 766L433 755L422 761L408 744L393 727Q349 726 373 693L399 706L404 683Q376 670 388 653Z"/></clipPath><clipPath id="mixMask19" clipPathUnits="userSpaceOnUse"><path d="M575 654Q545 648 566 637L577 639L574 629L591 633L623 623L623 633Q642 616 646 636L628 647Q640 656 628 680Q660 682 656 710L633 700Q636 749 614 754L633 762Q624 777 597 761L600 749L564 743Q532 763 538 736L557 736Q559 715 582 712L583 696Q568 687 577 673Z"/></clipPath></defs></svg>
 <noscript><div class="noscript"><strong>ATLAS necesita JavaScript.</strong> Esta vista previa no ejecuta el calendario. Abre el enlace web de ATLAS en Safari o Chrome para utilizarlo.</div></noscript>
 <header><button class="ghost mobile-toggle" id="menu">☰</button><div class="brand"><img class="brand-mark" src="./mochi-180.png" alt=""><div><div class="brand-name">Mochi</div><div class="brand-sub">ATLAS</div></div></div><div class="sep"></div><div class="header-year">2027 <span style="font-weight:400;color:#8b9387">/ Mi año</span></div><div class="header-actions"><div class="saved" id="saved">Local · guardado</div><button id="todayTop" class="quick-trigger">Hoy</button><button id="progressBtn" aria-haspopup="dialog">Mi progreso</button><button id="accountBtn">Instalar app</button><button class="backup-top" id="backupTop">Exportar respaldo</button><button id="addPlan" class="primary">＋ Planificar</button></div></header>
 <div class="layout">
@@ -350,6 +375,7 @@ body>header{padding-inline:10px;gap:7px}
 <aside class="drawer" id="drawer" aria-label="Editar día"><div class="drawer-head"><div><small>REGISTRO DIARIO</small><h2 id="dayTitle"></h2><small id="daySubtitle"></small></div><button class="icon" id="closeDrawer" aria-label="Cerrar">×</button></div><div class="drawer-content" id="dayContent"></div><div class="drawer-footer"><button id="deleteLog" class="danger">Quitar registro</button><button class="primary" id="saveDay">Guardar día</button></div></aside>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="modal-inner" id="modalContent"></div></div><div class="toast" id="toast" role="status"></div>
 <input type="file" id="backupFile" accept=".json" hidden><input type="file" id="domFile" accept=".json" hidden>
+<dialog id="album" aria-labelledby="mixTitle"><div class="reportHead"><h2 id="mixTitle">Mi colección</h2><button id="mixExit" aria-label="Cerrar colección" autofocus>×</button></div><div id="mixBody"></div></dialog>
 <dialog id="report" aria-labelledby="reportTitle"><div class="reportHead"><h2 id="reportTitle">Mi progreso</h2><button id="reportExit" aria-label="Cerrar progreso" autofocus>×</button></div><div id="reportBody"></div></dialog>
 <script>
 "use strict";
@@ -468,7 +494,7 @@ try{const raw=localStorage.getItem(KEY);if(raw){state=validateBackup(JSON.parse(
  else {const old=localStorage.getItem('mi-mochi-v1');if(old){state=migrate(JSON.parse(old));localStorage.setItem(KEY,JSON.stringify(state))}}}catch(e){storageOK=false;loadingProblem=true}
 let layer='all',mode='both',domMetric='unlocks',mobileView='today',mobileMonth=(new Date().getFullYear()===2027?new Date().getMonth():0),cam={x:0,y:0,z:1},selected=null,editArea='habits',draftStatus='',dirty=false,drag=null,space=false,touch=new Map(),pinch=null,toastTimer;
 function toast(s,prize=false){$('toast').classList.toggle('prize',prize);$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
-function persist(){if(!loadingProblem)state.updatedAt=new Date().toISOString();if(loadingProblem){toast('No se pudo abrir el historial. No se ha sobrescrito.');return} {try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;queueWrite()}catch(e){storageOK=false;toast('No se pudo guardar en el navegador. Exporta un respaldo ahora.')}$('saved').textContent=storageOK?'Local · guardado':'Sin guardar · respalda'}renderInfo()}
+function persist(){state.mixPeak=Math.max(state.mixPeak||0,Math.min(300,tracks(state.daily,todayISO())));if(!loadingProblem)state.updatedAt=new Date().toISOString();if(loadingProblem){toast('No se pudo abrir el historial. No se ha sobrescrito.');return} {try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;queueWrite()}catch(e){storageOK=false;toast('No se pudo guardar en el navegador. Exporta un respaldo ahora.')}$('saved').textContent=storageOK?'Local · guardado':'Sin guardar · respalda'}renderInfo()}
 function download(name,obj){const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function cleanText(x,n=5000){return typeof x==='string'?x.slice(0,n):''}
 function sanitizeMetric(x){return typeof x==='number'&&Number.isFinite(x)&&Math.abs(x)<=1e12?x:null}
@@ -504,6 +530,8 @@ result.charm=Number.isInteger(o.charm)&&o.charm>=0&&o.charm<5?o.charm:0;
  else if(!free&&r.rest===true&&!v[2])v.rest=true;
  if(Number.isSafeInteger(r.budget)&&r.budget>0&&r.budget<1e10)v.budget=r.budget;
  }
+ result.mixPeak=Math.max(Number.isInteger(o.mixPeak)?Math.min(o.mixPeak,300):0,Math.min(300,tracks(result.daily,todayISO())));
+ if(Number.isInteger(o.buddy)&&o.buddy>=0&&o.buddy<20)result.buddy=o.buddy;
  return result}
 function routineRecord(date,a){
  const r=state.daily?.[date];
@@ -540,7 +568,7 @@ $('calendarGrid').innerHTML=out;document.querySelectorAll('[data-date]').forEach
 }
 function renderCards(){const holder=$('cards');holder.innerHTML=state.cards.map(c=>{const a=area(c.area);let progress=totalArea(c.area,c.basis),pct=c.type==='goal'?Math.max(0,Math.min(100,progress/c.target*100)):0;return '<article class="board-card" data-card="'+esc(c.id)+'" style="left:'+c.x+'px;top:'+c.y+'px;border-top:3px solid '+a.color+'"><div class="card-handle" data-drag="'+esc(c.id)+'"><span class="grip">⠿</span>'+esc(a.name)+'<button class="edit-card" data-edit="'+esc(c.id)+'" title="Editar tarjeta">Editar ···</button></div><h3 class="card-title">'+esc(c.title)+'</h3><div class="card-body">'+esc(c.body)+'</div>'+(c.type==='goal'?'<div class="card-progress">'+num(progress)+' / '+num(c.target)+'</div><div class="progressbar"><div style="width:'+pct+'%;background:'+a.color+'"></div></div><div class="card-status">'+num(progress/c.target*100)+'% · '+(c.basis==='done'?'días cumplidos':a.unit)+'</div>':'')+'</article>'}).join('');
 holder.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openCard(state.cards.find(c=>c.id===b.dataset.edit)));holder.querySelectorAll('[data-drag]').forEach(h=>h.addEventListener('pointerdown',e=>{if(e.target.closest('button')||e.button!==0)return;e.stopPropagation();const c=state.cards.find(c=>c.id===h.dataset.drag);drag={kind:'card',pointer:e.pointerId,c,startX:e.clientX,startY:e.clientY,x:c.x,y:c.y,el:h.closest('.board-card')};h.setPointerCapture(e.pointerId)}));renderMini()}
-function renderAll(){if($('report').open)drawReport();renderLayers();renderCalendar();renderCards();renderInfo();if($('quickPanel').classList.contains('open'))renderQuickDesktop()}
+function renderAll(){if($('album').open)drawAlbum();if($('report').open)drawReport();renderLayers();renderCalendar();renderCards();renderInfo();if($('quickPanel').classList.contains('open'))renderQuickDesktop()}
 function bounds(all=true){const c=$('calendar');let b={x:50,y:55,w:c.offsetWidth,h:c.offsetHeight};if(all){for(const k of state.cards){const el=[...document.querySelectorAll('[data-card]')].find(x=>x.dataset.card===k.id);let l=Math.min(b.x,k.x),t=Math.min(b.y,k.y),r=Math.max(b.x+b.w,k.x+278),bot=Math.max(b.y+b.h,k.y+(el?.offsetHeight||200));b={x:l,y:t,w:r-l,h:bot-t}}}return b}
 function setCam(){cam.z=Math.max(.015,Math.min(4,cam.z));$('world').style.transform='translate('+cam.x+'px,'+cam.y+'px) scale('+cam.z+')';$('zoomText').textContent=Math.round(cam.z*100)+'%';$('cZoom').textContent=Math.round(cam.z*100)+'%';renderMini()}
 function fit(all=true){if(isMobile()&&mobileView!=='canvas'){setMobileView('canvas');requestAnimationFrame(()=>fit(all));return}const v=$('viewport'),b=bounds(all),pad=isMobile()?12:36;cam.z=Math.max(.015,Math.min(1.2,(v.clientWidth-pad*2)/b.w,(v.clientHeight-pad*2)/b.h));cam.x=(v.clientWidth-b.w*cam.z)/2-b.x*cam.z;cam.y=(v.clientHeight-b.h*cam.z)/2-b.y*cam.z;setCam()}
@@ -704,6 +732,89 @@ const charms=[
 ];
 function charm(i){return '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">'+charms[i][2]+'</svg>'}
 let reportMode='week',reportAnchor='',reportDay='';
+function mixList(){
+ return [
+ [6,0,'Dinolivia Conejales','¡Un salto y un rugido por cada pequeño avance!'],
+ [16,0,'Sapedro Perromero','¡A correr! Vi una mosca y creo que quiere jugar.'],
+ [8,1,'Delfina Fonseca','Me desperté de mi siesta submarina para saludarte.'],
+ [2,4,'Cangurina Zordóñez','¿Una sorpresa en mi bolsa? ¡Esta vez no te daré pistas!'],
+ [15,8,'Osusi Unicortés','Hoy mi magia es descansar y volver con energía.'],
+ [0,14,'León Aguilar','Desde mi rama vi todo lo que avanzaste. ¡Qué vista!'],
+ [5,21,'Cocolina Cangrisales','Mi armadura aguanta todo, menos las cosquillas.'],
+ [17,30,'Patricio Tiburojas','¡Por debajo del agua mis patitas ya están celebrando!'],
+ [11,40,'Gatalina Pulpérez','Tengo ocho brazos y todavía quiero hacer más cosas contigo.'],
+ [7,52,'Conejandra Caracolí','Mis saltos van en cámara lenta. Lo importante es avanzar.'],
+ [13,66,'Lagartina Caballero','Un rayito de sol y vuelvo a galopar.'],
+ [9,82,'Focaniel Ratales','Quería sorprenderte en silencio, ¡pero empecé a aplaudir!'],
+ [4,100,'Dragonzalo Chanchis','¡Hoy hasta mis bostezos sacan chispas!'],
+ [10,120,'Gatiela Elefández','Pasitos de gato, huellas de elefante.'],
+ [1,143,'Ballenardo Gatorres','¿Me ves? Practico esconderme detrás de mis bigotes.'],
+ [12,168,'Móscar Koalzate','Entre vuelo y vuelo, abrazo un árbol. ¿Me das un abrazo?'],
+ [19,195,'Vacami Pingüisaza','Si resbalo, hago una pirueta y sigo contigo.'],
+ [3,225,'Leonel Cerdán','Hoy te presto mi melena para celebrar tu constancia.'],
+ [18,260,'Tortugabi Jiraldo','Desde aquí arriba ya veo el siguiente destino. ¡Vamos despacio!'],
+ [14,300,'Osomuel Pollortíz','¡Reuniste a toda la familia! Mis alitas están de fiesta.']
+ ]
+}
+function tracks(book,t){
+ return Object.entries(book).reduce((n,[date,row])=>n+(date<=t?routineCount(row):0),0)
+}
+function mixStats(t=todayISO()){
+ const list=mixList(),points=tracks(state.daily,t),peak=Math.max(points,state.mixPeak||0);
+ const count=list.filter(a=>a[1]<=peak).length;
+ const picked=state.buddy??(state.frog?1:0),id=picked<count?picked:0;
+ return {list,points,peak,count,id,next:list[count],name:list[id][2].split(' ')[0]}
+}
+function mixArt(m,locked=false){
+ const n=m[0];
+ return '<svg class="mixArt'+(locked?' shadowMix':'')+'" aria-hidden="true" viewBox="'+(170*(n%4))+' '+(154*Math.floor(n/4))+' 170 154"><image clip-path="url(#mixMask'+n+')" href="./miximochis.webp" width="680" height="770"/></svg>'
+}
+function mixShort(m){return m[2].split(' ')[0]}
+function trailLabel(c){
+ if(!c.next)return '¡Colección completa!';
+ const left=c.next[1]-c.points;
+ return left===1?'Una huella para '+mixShort(c.next):left+' huellas para '+mixShort(c.next)
+}
+function albumLink(t){
+ const c=mixStats(t);
+ return '<button class="albumLink" data-album><span><b>Mi colección · '+c.count+'/20</b><small>'+trailLabel(c)+'</small><progress max="'+(c.next?.[1]||300)+'" value="'+c.points+'"></progress></span>'+mixArt(c.next||c.list[c.id])+'<strong>›</strong></button>'
+}
+function mixHistory(s,t,p){
+ const c=mixStats(t);
+ let sum=0,arrived=[];
+ for(const date of Object.keys(state.daily).filter(d=>d<=t).sort()){
+  const n=routineCount(state.daily[date]);
+  if(date>=s.start&&date<=s.end)for(const m of c.list)if(m[1]>sum&&m[1]<=sum+n)arrived.push(mixShort(m));
+  sum+=n
+ }
+ return '<div class="mixHistory">'+albumLink(t)+'<b>+'+s.xp/10+' huellas en este periodo</b><br>'+ (arrived.length?'Metas alcanzadas · '+arrived.join(', ')+'<br>':'')+
+ 'Etapa · '+(p.days>=90?'Celeste':p.best>=7?'Exploradora':'Brote')+' · '+p.days+' días activos<br><small>'+ (p.days>=90?'¡Llegaste al cielo de estrellas!':p.best>=7?'Próxima etapa · '+p.days+' de 90 días activos':'Próxima etapa · '+p.run+' de 7 días seguidos')+'</small></div>'
+}
+let viewingMix=null;
+function drawAlbum(){
+ const c=mixStats(),idx=viewingMix??c.id,m=c.list[idx],owned=idx<c.count;
+ $('mixBody').innerHTML='<div class="mixStats"><b>'+c.count+' de 20</b><span>'+c.points+' huellas</span></div><progress max="300" value="'+c.points+'"></progress><p>'+trailLabel(c)+'. Cada misión completada suma una huella. Las huellas no se gastan y conservas a tus amigos.</p>'+
+ '<div class="spotlight">'+mixArt(m,!owned)+'<div><small>'+(idx===c.id?'TE ACOMPAÑA':owned?'EN TU COLECCIÓN':'POR DESCUBRIR')+'</small><h3>'+m[2]+'</h3>'+
+ (owned?'<p>'+m[3]+'</p>'+(idx===c.id?'':'<button data-equip="'+idx+'">Elegir a '+mixShort(m)+'</button>'):'<p>Se desbloquea con '+m[1]+' huellas. Te faltan '+(m[1]-c.points)+'.</p>')+'</div></div>'+
+ '<div class="mixGrid">'+c.list.map((a,i)=>'<button data-mix="'+i+'" aria-label="'+a[2]+(i<c.count?' disponible':' · '+a[1]+' huellas')+'" aria-pressed="'+(idx===i)+'">'+mixArt(a,i>=c.count)+'<b>'+mixShort(a)+'</b><small>'+(i===c.id?'♥ En uso':i<c.count?'✓ Disponible':a[1]+' huellas')+'</small></button>').join('')+'</div>'
+}
+function openAlbum(idx){
+ viewingMix=idx??null;drawAlbum();if(!$('album').open)$('album').showModal();$('album').scrollTop=0
+}
+function chooseMix(idx){
+ const c=mixStats();if(!Number.isInteger(idx)||idx<0||idx>=c.count||loadingProblem)return;
+ state.buddy=idx;state.frog=idx===1;
+ persist();renderAll();$('album').close();
+ const root=document.querySelector(isMobile()?'#mobileContent':'#quickPanel');
+ const say=root?.querySelector?.('.say');if(say)say.textContent=c.list[idx][3];
+ if(root)petBurst(root,'joy')
+}
+$('mixExit').onclick=()=>$('album').close();
+$('mixBody').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.mix!==undefined)openAlbum(Number(b.dataset.mix));
+ else if(b.dataset.equip!==undefined)chooseMix(Number(b.dataset.equip))
+};
 function entryCount(r){
  return routineCount(r)>0||!!r.push
 }
@@ -783,12 +894,12 @@ function reportMarkup(mode,anchor,t){
  return '<div class="reportTabs">'+Object.keys(labels).map(k=>'<button data-period="'+k+'" aria-pressed="'+(k===mode)+'">'+labels[k]+'</button>').join('')+'</div>'+
  '<div class="reportDate"><button aria-label="Anterior" data-shift="-1" '+(s.start<=s.first?'disabled':'')+'>‹</button><b>'+period+'</b><button aria-label="Siguiente" data-shift="1" '+(s.end>=t?'disabled':'')+'>›</button></div>'+
  '<div class="reportHero"><div><b>'+s.rate+'%</b><span>Constancia</span></div><div>'+s.active+' de '+s.elapsed+' días con actividad<br>'+s.full+' completos · +'+s.xp+' XP</div></div>'+
- '<div class="reportQuote"><img src="./mochi-180.png" alt=""><div><b>'+ (state.frog?'Sapedro':'Dinolivia')+'</b><br>'+reportNote(s)+compare+'</div></div>'+
+ '<div class="reportQuote">'+mixArt(mixStats(t).list[mixStats(t).id])+'<div><b>'+mixStats(t).name+'</b><br>'+reportNote(s)+compare+'</div></div>'+
  '<div class="reportGrid">'+metric('Suplementos',s.planned?s.taken+' / '+s.planned:'–','Tomas en días con registro')+
  metric('Movimiento',s.work+(s.work===1?' día':' días'),s.minutes+' min libres · '+s.rest+' de descanso')+
  metric('Flexiones',s.reps+' en total','Mejor sesión · '+s.best)+
  metric('Gastos',s.logged?money(s.spent):'Sin datos',s.logged+' días registrados · '+s.zero+' sin gastos'+(budget?'<br>Presupuesto · '+money(budget):''))+'</div>'+
- '<div class="reportCalendar">'+calendar+'</div>'+
+ mixHistory(s,t,p)+'<div class="reportCalendar">'+calendar+'</div>'+
  '<div class="allTime"><h3>Desde el comienzo</h3>Racha actual · '+p.run+' días<br>Mejor racha · '+p.best+' días<br>Récord de flexiones · '+s.record+' de 100<br>'+p.full+' días completos · '+p.stars+' estrellas · '+p.comebacks+' reencuentros</div>'+
  '<small>La constancia cuenta los días con actividad desde tu primer registro hasta hoy dentro del periodo. Una ronda parcial cuenta como actividad. Los XP se suman al cerrar la misión.</small>'
 }
@@ -803,6 +914,7 @@ $('progressBtn').onclick=()=>{
 $('reportExit').onclick=()=>$('report').close();
 $('reportBody').onclick=e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.hasAttribute("data-album")){openAlbum();return}
  const {period,shift,read,monthview}=b.dataset;
  if(read){
   reportDay=read;
@@ -848,7 +960,7 @@ function petGreeting(p,t,hour,fallback){
  if(entryCount(r)&&lines.length)return lines[0];
  if(hour<6||hour>=19)return '¡Ya salieron las estrellas! ¿Miramos juntas cómo fue tu día?';
  if(hour<12)return '¡Buenos días! ¿Me das una caricia antes de empezar?';
- return p.days?'Me alegra verte. Tócame y te cuento algo que recuerdo.':'¡Hola! Soy '+(state.frog?'Sapedro':'Dinolivia')+'. Tócame para saludar.'
+ return p.days?'Me alegra verte. Tócame y te cuento algo que recuerdo.':'¡Hola! Soy '+mixStats(t).name+'. Tócame para saludar.'
 }
 function petBurst(root,kind){
  const pet=root.querySelector?.('.touchPet');
@@ -880,7 +992,7 @@ function world(p,xp,img,t){
  const v=state.daily[t]||{},active=routineCount(v),complete=active===(v.goal||target(v));
  const rank=xp>=3000?'Leyenda':xp>=1000?'Adulto':xp>=300?'Junior':'Bebé';
  const phase=p.days>=90?'Celeste':p.best>=7?'Exploradora':'Brote';
- const name=state.frog?'Sapedro':'Dinolivia',i=charms[state.charm][1]<=p.stars?state.charm:0;
+ const c=mixStats(t),name=c.name,i=charms[state.charm][1]<=p.stars?state.charm:0;
  const next=charms.find(c=>c[1]>p.stars);
  const mood=p.asleep?'En pausa':p.recover?'Volviendo':complete?'Radiante':v.rest?'En calma':(v.free||v[2])?'Con energía':night?'Con sueño':active?'Feliz':'Curiosa';
  const fallback=p.asleep?'Estoy dormido. Una misión de hoy me despierta.':p.recover?'¡Volviste! Vamos de a poquito.':complete?(p.days===90?'¡Noventa días juntas! Encendiste mi cielo.':p.run===7?'¡Una semana juntas! Mira las flores que salieron.':'¡Día completo! Ya llevamos '+p.full+'. ¿Me das una caricia?'):v.rest?'Me gusta cuando hacemos una pausa juntas.':(v.free||v[2])?'¡Me dieron ganas de saltar contigo!':v.cost!=null?(v.cost===0?'¡Día sin gastos! Ya lo anoté en nuestro mapa.':'Gastos anotados. Gracias por hacer las cuentas conmigo.'):active?'Ya empezamos. ¿Qué te queda fácil ahora?':night?'Antes de dormir, ¿revisamos los gastos de hoy?':p.run?'¡Llevamos '+p.run+(p.run===1?' día':' días')+'! Un paso hoy mantiene nuestra racha.':'¡Hola! Tócame para saludar.';
@@ -888,7 +1000,7 @@ function world(p,xp,img,t){
  const meter=(a,b)=>'<label>'+a+' <b>'+b+'%</b><progress max="100" value="'+b+'"></progress></label>';
  return `<div class="habitat ${night?'night':evening?'dusk':''} ${p.asleep?'nap':''} ${p.days>=90?'sky':p.best>=7?'bloom':''}">
  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="keyPet" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 13 -13 1 0"/></filter></svg>
- <div class="petline"><strong>${name}</strong><span>${phase} · Nv. ${1+Math.floor(xp/100)}</span><button data-rt="pet">Cambiar</button></div>
+ <div class="petline"><strong>${name}</strong><span>${phase} · Nv. ${1+Math.floor(xp/100)}</span><button data-album>Cambiar</button></div>
  <div class="say" aria-live="polite">${esc(words)}</div>
  <div class="vista"><i class="orb"></i><i class="cloud"></i><svg class="grove" viewBox="0 0 420 150" preserveAspectRatio="none" aria-hidden="true">
 <defs><path id="fir" d="M0 0L-10 23H-6L-16 41H-10L-21 60H21L10 41H16L6 23H10Z"/></defs>
@@ -902,9 +1014,10 @@ function world(p,xp,img,t){
  <span class="flowers">✿　✧　✿</span><span class="flowers right">✿　✿</span>
  <div class="petSpark" aria-hidden="true">${'<span>♥</span>'.repeat(7)}</div>
  <i class="glowBug"></i><i class="glowBug second"></i>
- <button class="touchPet" aria-label="Saludar a ${name}"><img alt="" src="${img}"><span class="trinket">${charm(i)}</span></button>
+ <button class="touchPet" aria-label="Saludar a ${name}">${c.id<2?'<img alt="" src="'+img+'">':mixArt(c.list[c.id])}<span class="trinket">${charm(i)}</span></button>
  <span class="mood">${mood}</span><b class="points">${xp} XP</b></div></div>
  ${p.recover?'<div class="rejoin"><b>Reencuentro · '+(3-p.recover)+' de 3</b><progress aria-label="Misiones de reencuentro" value="'+(3-p.recover)+'" max="3"></progress><small>Cualquier misión cuenta, también en días distintos.</small></div>':''}
+ ${albumLink(t)}
  <div class="vitals">${meter('Vitalidad',p.life)}${meter('Energía',p.energy)}</div>
  <div class="milestones"><span>Racha <b>${p.run} d</b></span><span>Récord <b>${p.best} d</b></span><span>★ ${p.stars}</span></div>
  <p class="nextPet">${p.recover?'Reencuentro · '+(3-p.recover)+'/3 misiones. Puedes repartirlas en varios días.':p.days>=90?'Etapa Celeste · '+p.days+' días juntas':p.best>=7?'Etapa Celeste · '+p.days+'/90 días activos':'Evolución · '+p.run+'/7 días seguidos'}</p>
@@ -926,7 +1039,7 @@ function greet(root){
  const t=todayISO(),p=petStats(state.daily,t,state.hard);
  if(p.days>1)lines.splice(1,0,'Hemos compartido '+p.days+' días. ¡Me encanta tu compañía!');
  if(p.comebacks)lines.unshift('Me acuerdo de cuando volviste. ¡Ese día también fue una victoria!');
- lines.unshift(...companionLines(t));
+ const c=mixStats(t);lines.unshift(c.list[c.id][3],...companionLines(t));
  if(p.recover)lines.unshift('Para volver a empezar basta con un registro. Podemos ir de a poquito.');
  let taps=0;
  b.onclick=()=>{
@@ -1309,7 +1422,7 @@ function bindPush(root){
  root.querySelectorAll('[data-push]').forEach(b=>b.onclick=()=>savePush(d,b.dataset.push))
 }
 function routine(){
- const t=todayISO(),d=routineDate(),book=state.daily||{},r=book[d]||{},frog=state.frog;
+ const t=todayISO(),d=routineDate(),book=state.daily||{},r=book[d]||{},frog=mixStats(t).id===1;
  const month=d.slice(0,7),budget=book[month+'-01']?.budget;
  let xp=state.extraXP,total=0,last='',yearDays=0,sessions=0,complete=0;
  for(const [k,v] of Object.entries(book)){
@@ -1348,7 +1461,8 @@ function routine(){
 }
 function routineSave(k,cost){
  const d=routineDate(),before=routineCount(state.daily[d]||{}),old=petStats(state.daily,todayISO(),state.hard);
- if(k==='pet')state.frog=!state.frog;
+ const prior=mixStats();
+ if(k==='pet'){openAlbum();return}
  else if(d<=todayISO()){
   if(['cost','budget'].includes(k)&&(!Number.isSafeInteger(cost)||cost<0||cost>=1e10))return;
   const r=((state.daily??={})[k==='budget'?d.slice(0,7)+'-01':d]??={});
@@ -1376,7 +1490,12 @@ function routineSave(k,cost){
   if(d===todayISO())petBurst(document.querySelector(isMobile()?'#mobileContent':'#quickPanel'),'joy');
   let msg=now.days>=90&&old.days<90?'¡Etapa Celeste!':now.best>=7&&old.best<7?'¡El jardín floreció!':now.comebacks>old.comebacks?'¡Recuperamos la vitalidad!':now.full>old.full?'¡Día completo!':(k==='2'||k==='free')?'¡Qué energía!':k==='rest'?'Descanso merecido':k==='cost'||k==='zero'?'Gastos al día':'¡Una misión más!';
   const unlocked=charms.filter(c=>old.stars<c[1]&&now.stars>=c[1]).map(c=>c[0]);
-  toast((reply||msg)+' · +10 XP'+(unlocked.length?' · '+unlocked.join(', '):''),true)
+  const collection=mixStats();
+  if(collection.count>prior.count){
+   const text='¡Llegó '+mixShort(collection.list[collection.count-1])+'! Abre Mi colección para elegirlo.';
+   if(bubble)bubble.textContent=text;
+   toast(text+' · +10 XP · +1 huella',true)
+  }else toast((reply||msg)+' · +10 XP · +1 huella'+(unlocked.length?' · '+unlocked.join(', '):''),true)
  }
 }
 
@@ -1396,6 +1515,7 @@ function quickMarkup(){
 }
 function rerenderQuick(){if(isMobile())renderMobile();else renderQuickDesktop()}
 function bindQuick(root){
+ root.querySelectorAll('[data-album]').forEach(b=>b.onclick=()=>openAlbum());
  bindTraining(root);bindPush(root);greet(root);bindBridge(root);bindSupplements(root);
  const exportBtn=root.querySelector('[data-export]');if(exportBtn)exportBtn.onclick=()=>download('Mochi_respaldo.json',state);
  root.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>routineSave(b.dataset.rt));
@@ -1428,7 +1548,7 @@ const stable=x=>x&&typeof x==='object'?(Array.isArray(x)?'['+x.map(stable).join(
 const equal=(a,b)=>stable(a)===stable(b);
 function mergeStates(base,local,remote){
  const b=validateBackup(base||initial()),l=validateBackup(local),r=validateBackup(remote),conflicts=[];
- function mergeValue(b,l,r,key){if(equal(l,r))return clone(l);if(equal(l,b))return clone(r);if(equal(r,b))return clone(l);
+ function mergeValue(b,l,r,key){if(key==='/mixPeak')return Math.max(l||0,r||0);if(equal(l,r))return clone(l);if(equal(l,b))return clone(r);if(equal(r,b))return clone(l);
   if(key.endsWith('/push')||key.endsWith('/free')){conflicts.push(key);return clone(l)}
   if(l&&r&&typeof l==='object'&&typeof r==='object'&&!Array.isArray(l)&&!Array.isArray(r)&&(b===undefined||b&&typeof b==='object'&&!Array.isArray(b))){let v=Object.create(null);for(let k of new Set([...Object.keys(b||{}),...Object.keys(l),...Object.keys(r)])){const x=mergeValue(b?.[k],l[k],r[k],key+'/'+k);if(x!==undefined)v[k]=x}return v}
   conflicts.push(key);return clone(l);

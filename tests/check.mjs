@@ -353,3 +353,30 @@ assert.ok(run(`(()=>{
  return reportData('month','2027-02-02','2027-02-28').days.length===28
 })()`));
 console.log('PASS progress summaries, year rollover, rest vs unlogged, real records and reunion')
+
+assert.ok(run(`(()=>{
+ const d='2027-05-01';todayISO=()=>d;quickDate=d;
+ state=validateBackup(initial());
+ if(mixStats().count!==2||new Set(mixList().map(a=>a[0])).size!==20)return false;
+ drawAlbum();
+ if(($('mixBody').innerHTML.match(/data-mix=/g)||[]).length!==20)return false;
+ $('album').close=()=>{};
+ chooseMix(19);if(state.buddy===19)return false;
+ savePush(d,'set',10,0);
+ if(mixStats().points!==0)return false;
+ savePush(d,'undo');routineSave('zero');
+ if(mixStats().count!==3||mixStats().points!==1||!routine().includes('3/20'))return false;
+ chooseMix(2);routineSave('clear');state=validateBackup(JSON.parse(JSON.stringify(state)));
+ if(mixStats().name!=='Delfina'||mixStats().points!==0||mixStats().count!==3||!routine().includes('Saludar a Delfina'))return false;
+ routineSave('zero');routineSave('free',{type:'run'});routineSave('free',{type:'lift'});
+ if(mixStats().points!==2||!reportMarkup('week',d,d).includes('Metas alcanzadas · Delfina'))return false;
+ const base=validateBackup(initial());
+ for(let n=1;n<=75;n++)state.daily[dayShift(d,-n)]={0:true,1:true,rest:true,cost:0};
+ state=validateBackup(state);
+ chooseMix(19);
+ const synced=mergeStates(base,state,base).state;
+ if(synced.mixPeak!==300||synced.buddy!==19||mixStats().name!=='Osomuel'||mixStats().count!==20)return false;
+ chooseMix(1);return state.frog&&routine().includes('Saludar a Sapedro')&&trailLabel(mixStats()).includes('completa')
+})()`));
+assert.ok(cache.has(scope+'miximochis.webp')||fs.readFileSync('sw.js','utf8').includes('./miximochis.webp'));
+console.log('PASS 20 Miximochis, past missions, permanent unlock, switching, sync and duplicate protection')
