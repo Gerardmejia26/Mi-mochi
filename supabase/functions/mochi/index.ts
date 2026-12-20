@@ -2,7 +2,8 @@ import {createClient} from 'npm:@supabase/supabase-js@2.49.8'
 import webpush from 'npm:web-push@3.6.7'
 import {pending,pushAllowed} from './rules.mjs'
 
-const db=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false,autoRefreshToken:false}})
+const serverKey=JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')||'{}').default||Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+const db=createClient(Deno.env.get('SUPABASE_URL')!,serverKey,{auth:{persistSession:false,autoRefreshToken:false}})
 const origin='https://gerardmejia26.github.io'
 const headers={'access-control-allow-origin':origin,'access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'content-type, x-mochi-device','cache-control':'no-store'}
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers})
@@ -75,6 +76,10 @@ Deno.serve(async req=>{
    return reply({ok:true})
   }
   if(action==='push-key')return reply({key:(await config()).vapid.publicKey})
+  if(action==='test-supplements'){
+   if(!device.subscription)return reply({sent:false})
+   return reply({sent:await notify(device,(await config()).vapid,'test')})
+  }
   if(action==='subscribe'||action==='unsubscribe'){
    const subscription=action==='subscribe'?body.subscription:null
    if(action==='subscribe'&&!pushAllowed(subscription))return reply({},400)
@@ -82,6 +87,10 @@ Deno.serve(async req=>{
    return reply({ok:true})
   }
   if(!['read','write'].includes(action))return reply({},400)
+  if(action==='read'&&Number.isSafeInteger(body.rev)&&body.rev>=0){
+   const current=unwrap(await db.from('mochi_books').select('rev').eq('id',book).single())
+   if(current.rev===body.rev)return reply(current)
+  }
   const row=unwrap(await db.from('mochi_books').select('rev,data').eq('id',book).single())
   if(action==='read')return reply({rev:row.rev,data:body.rev===row.rev?undefined:row.data})
   if(body.rev!==row.rev)return reply({conflict:true})

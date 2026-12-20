@@ -1,5 +1,5 @@
 // Bump this version whenever a packaged resource changes.
-const name='mi-mochi-atlas-v8';
+const name='mi-mochi-atlas-v9';
 const assets=['./index.html','./manifest.json','./atlas-180.png','./atlas-192.png','./atlas-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(name).then(c=>c.addAll(assets.map(a=>new Request(a,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mi-mochi-')&&k!==name).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
@@ -17,9 +17,9 @@ self.addEventListener('fetch',e=>{
 });
 self.addEventListener('push',event=>{
  let slot='routine';
- try{const value=event.data.json().slot;if(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(value))slot=value}catch{}
+ try{const value=event.data.json().slot;if(value==='test')slot='test';else if(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(value))slot=value}catch{}
  event.waitUntil(self.registration.showNotification('Mochi',{
-  body:'Es hora de revisar tu rutina de suplementos. Comprueba lo que ya registraste.',
+  body:slot==='test'?'Prueba de avisos de suplementos. No hay ninguna toma pendiente por este aviso.':'Es hora de revisar tu rutina de suplementos. Comprueba lo que ya registraste.',
   icon:'./atlas-192.png',tag:'mochi-'+slot,renotify:false
  }))
 });

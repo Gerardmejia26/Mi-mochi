@@ -20,6 +20,7 @@ create table public.mochi_invites (
  digest text primary key, book uuid not null references public.mochi_books on delete cascade,
  expires timestamptz not null
 );
+create index on public.mochi_invites(book);
 create table public.mochi_config (
  id int primary key check(id=1), cron_key text not null default encode(extensions.gen_random_bytes(32),'hex'),
  vapid jsonb, url text
@@ -58,5 +59,5 @@ revoke all on function public.mochi_first_device() from public,anon,authenticate
 select cron.schedule('mochi-supplements','* * * * *',$schedule$
  select net.http_post(url:=url, headers:=jsonb_build_object('Content-Type','application/json','x-mochi-cron',cron_key),
  body:='{"action":"tick"}'::jsonb,timeout_milliseconds:=30000)
- from public.mochi_config where id=1 and url is not null;
+ from public.mochi_config where id=1 and url is not null and exists (select 1 from public.mochi_devices where subscription is not null);
 $schedule$);

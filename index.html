@@ -685,7 +685,7 @@ function mergeStates(base,local,remote){
  return {state:validateBackup({...obj,meds:Object.values(obj.meds),events:Object.values(obj.events),cards:Object.values(obj.cards),updatedAt:new Date().toISOString()}),conflicts};
 }
 // Set at deployment. No administrator key belongs in the PWA.
-const CLOUD_URL='';
+const CLOUD_URL='https://rkzhpwgjdwavgjenodgb.supabase.co/functions/v1/mochi';
 const LINK_KEY=KEY+'.paired',BASE_KEY=KEY+'.sync-base';
 let deviceKey='',base=null,rev=-1,busy=false,pendingWrite=false,updateTimer=null,deferredInstall=null,cloudMsg='';
 try{
@@ -775,10 +775,10 @@ function appPanel(){
  <button id="saveCopy">Exportar respaldo</button><button id="readCopy">Restaurar archivo</button>
  <div id="recoveries"></div><h3>iPhone y computador</h3>
  ${!CLOUD_URL?'<p>La nube independiente está pendiente de activación. Los cambios solo se guardan en este equipo.</p>':deviceKey?
- '<button id="syncBtn">Sincronizar ahora</button><button id="inviteBtn">Vincular otro equipo</button><div id="inviteValue"></div><button id="disconnectBtn">Desvincular este equipo</button>':
+ '<button id="syncBtn">Sincronizar ahora</button><button id="inviteBtn">Vincular otro equipo</button><div id="inviteValue"></div><button id="copyInvite" style="display:none">Copiar código</button><button id="disconnectBtn">Desvincular este equipo</button>':
  '<p>Usa el código privado de activación la primera vez. Para el segundo equipo, genera un código desde el primero. Solo vincula dispositivos tuyos. Se guardan en Supabase tus rutinas, gastos y avances. El administrador de la base de datos puede consultarlos.</p><input id="claimCode" aria-label="Código privado" autocomplete="off" autocapitalize="off" placeholder="Código privado"><button class="primary" id="claimBtn">Vincular y sincronizar</button>'}
  <h3>Solo suplementos</h3>${alerts}
- ${CLOUD_URL&&deviceKey&&(!apple||installed)?'<p>Activa los avisos solo en el dispositivo donde quieras recibirlos. Desactiva el calendario anterior para evitar duplicados.</p><button id="pushOn">Activar avisos de Mochi</button><button id="pushOff">Desactivar avisos</button>':'<p>Para avisos por Calendario usa «Avisos de suplementos en el iPhone» en Hoy. No necesitas cuenta.</p>'}
+ ${CLOUD_URL&&deviceKey&&(!apple||installed)?'<p>Activa los avisos solo en el dispositivo donde quieras recibirlos. Desactiva el calendario anterior para evitar duplicados.</p><button id="pushOn">Activar avisos de Mochi</button><button id="pushTest">Probar aviso de suplementos</button><button id="pushOff">Desactivar avisos</button>':'<p>Para avisos por Calendario usa «Avisos de suplementos en el iPhone» en Hoy. No necesitas cuenta.</p>'}
  <p id="feedback" role="status"></p>`;
  $('syncBox').classList.add('open');$('syncInner').scrollTop=0;
  const close=()=>$('syncBox').classList.remove('open');
@@ -801,7 +801,11 @@ function appPanel(){
  act('nativeAdd',async()=>{await deferredInstall.prompt();deferredInstall=null});
  act('claimBtn',async()=>{await pair($('claimCode').value);if(deviceKey)appPanel()});
  act('syncBtn',async()=>{await syncNow();return statusText()});
- act('inviteBtn',async()=>{const {code}=await service('invite');$('inviteValue').textContent=code+' · Válido por 10 minutos. No lo compartas con otras personas.'});
+ act('inviteBtn',async()=>{const {code}=await service('invite');$('copyInvite').style.display='block';act('copyInvite',async()=>{await navigator.clipboard.writeText(code);return 'Código copiado.'});$('inviteValue').textContent=code+' · Válido por 10 minutos. No lo compartas con otras personas.'});
+ act('pushTest',async()=>{
+  const {sent}=await service('test-supplements');
+  return sent?'El servicio aceptó la prueba. Revisa las notificaciones de este dispositivo.':'Activa los avisos en este dispositivo e inténtalo de nuevo.'
+ });
  act('pushOn',()=>notifications(true));act('pushOff',()=>notifications(false));
  act('disconnectBtn',async()=>{
   if(busy||!base||!equal({...state,updatedAt:null},{...base,updatedAt:null}))throw Error('Primero sincroniza los cambios.');
@@ -814,7 +818,7 @@ async function notifications(on){
  if(!('Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window))throw Error('Abre la app desde la pantalla de inicio en un dispositivo compatible.');
  if(on&&!alarms().length)throw Error('Configura primero el horario de un suplemento.');
  if(on&&await Notification.requestPermission()!=='granted')throw Error('Permite los avisos de Mochi en Ajustes del dispositivo.');
- const reg=await navigator.serviceWorker.ready;
+ const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('Abre Mochi de nuevo con conexión y vuelve a intentar.')),12000))]);
  let sub=await reg.pushManager.getSubscription();
  if(!on){await service('unsubscribe');if(sub)await sub.unsubscribe();return 'Avisos desactivados en este equipo.'}
  const {key}=await service('push-key');

@@ -142,7 +142,7 @@ function simulation(){
     version++;remote=req.data;return resp({rev:version});
   }throw Error(req.action)
  }});
- vm.runInContext(src.replace("const CLOUD_URL='';","const CLOUD_URL='https://example.test';"),client);
+ vm.runInContext(src.replace(/const CLOUD_URL='[^']*';/,"const CLOUD_URL='https://example.test';"),client);
  return stmt=>vm.runInContext(stmt,client)
 }
 const mobile=simulation(),desktop=simulation();
@@ -168,6 +168,10 @@ console.log('PASS: simulated pairing, cloud merge, offline catchup, backup key i
 ctx.window.matchMedia=query=>({matches:query.includes('max-width')});run('appPanel()');
 assert.ok(el('syncInner').innerHTML.includes('Añadir a pantalla de inicio'));
 assert.ok(el('syncInner').innerHTML.includes('Restaurar archivo'));
-assert.ok(!el('syncInner').innerHTML.includes('id="claimBtn"'));
+assert.equal(el('syncInner').innerHTML.includes('id="claimBtn"'),!!run('CLOUD_URL'));
 assert.equal(JSON.parse(fs.readFileSync('manifest.json')).display,'standalone');
-console.log('PASS installation instructions and local-only fallback')
+console.log('PASS installation instructions and setup screen')
+events.push({data:{json:()=>({slot:'test'})},waitUntil:capture});await pending;
+assert.match(delivered.body,/Prueba de avisos de suplementos/);
+assert.doesNotMatch(delivered.body,/Es hora/);
+console.log('PASS manual push test distinct from real reminders')
