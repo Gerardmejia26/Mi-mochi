@@ -202,3 +202,34 @@ assert.ok(run(`(()=>{
  return pushSum(pushPlan('2027-04-05').plan)===100
 })()`));
 console.log('PASS push-up sets, reload, edits, effort, recovery, partial session and cap')
+
+run("state=validateBackup(initial());todayISO=()=> '2027-02-01';quickDate=todayISO();savePush(quickDate,'set',10,0);state=validateBackup(JSON.parse(JSON.stringify(state)))");
+assert.ok(run("remaining(state.daily[quickDate].push)===90&&routine().includes('hidden data-setpush')"));
+assert.equal(run("clockText(90)"),'1:30');
+run("changeRest(quickDate,state.daily[quickDate].push.until,true)");
+assert.equal(run('remaining(state.daily[quickDate].push)'),120);
+run("changeRest(quickDate,state.daily[quickDate].push.until,false)");
+assert.ok(run("!remaining(state.daily[quickDate].push)&&routine().includes('empezar la serie 2 · 10 flexiones')"));
+run("state.restSeconds=60;savePush(quickDate,'set',10,1)");
+assert.equal(run('remaining(state.daily[quickDate].push)'),60);
+assert.ok(run(`(()=>{
+ const find=document.querySelectorAll,at=Date.now,notify=toast;
+ const clock={},form={hidden:true},msg={},line={hidden:false,querySelector:()=>clock};
+ const p=state.daily[quickDate].push;
+ const box={dataset:{clock:p.until},querySelector:q=>q==='strong'?msg:line,parentElement:{querySelector:()=>form},getClientRects:()=>[1]};
+ let count=0;
+ try{
+  document.querySelectorAll=()=>[box];toast=()=>count++;
+  Date.now=()=>p.until-700;tickRest();
+  if(clock.textContent!=='0:01'||!form.hidden)return false;
+  Date.now=()=>p.until+100;tickRest();tickRest();
+  return count===1&&line.hidden&&!form.hidden&&msg.textContent.includes('serie 3 · 12 flexiones')
+ }finally{document.querySelectorAll=find;Date.now=at;toast=notify}
+})()`));
+run("savePush(quickDate,'undo')");
+assert.ok(run("!state.daily[quickDate].push.until"));
+run("savePush(quickDate,'set',10,1);savePush(quickDate,'set',12,2);savePush(quickDate,'set',9,3)");
+assert.ok(run("!state.daily[quickDate].push.until&&!routine().includes('data-clock=')"));
+run("savePush(quickDate,'undo');savePush(quickDate,'undo');savePush(quickDate,'set',12,2);savePush(quickDate,'hard')");
+assert.ok(run("!state.daily[quickDate].push.until&&routineCount(state.daily[quickDate])===1"));
+console.log('PASS rest timer, reload, extend, skip, next set, single cue, undo and finish')

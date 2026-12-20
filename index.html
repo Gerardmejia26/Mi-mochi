@@ -205,6 +205,15 @@ body>header{padding-inline:10px;gap:7px}
 .push p{line-height:1.45;margin:12px 0 0}.effort{margin:9px 0}.effort button{flex:1}
 .pushCard>button{margin-top:10px}.pushCard>small{display:block;line-height:1.5}
 @media(max-width:370px){.pushCard{padding:10px}.push form button{font-size:13px}.effort button{padding:5px}}
+.restPick,.restControls,.restLine{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.restPick,.restControls{justify-content:space-between;margin-top:12px}
+.restPick{font-size:13px}.restPick select{border:1px solid #ccd9ce;border-radius:10px;font-size:16px;background:#fff;padding:8px 12px;color:#164134}
+.restBox{padding:13px;margin:13px 0;background:#deeee3;border-radius:15px}
+.restLine img{width:39px;border-radius:12px}.restLine strong{flex:1;font-size:14px;line-height:1.4}
+.restControls b{font-size:30px;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.restControls button{min-height:44px;font-size:13px}.restControls button:last-child{background:var(--pine);color:white}
+.pushCard [hidden]{display:none!important}
+@media(max-width:390px){.restControls b{width:100%;text-align:center}.restControls button{flex:1}}
 </style></head>
 <body>
 <noscript><div class="noscript"><strong>ATLAS necesita JavaScript.</strong> Esta vista previa no ejecuta el calendario. Abre el enlace web de ATLAS en Safari o Chrome para utilizarlo.</div></noscript>
@@ -355,6 +364,7 @@ result.charm=Number.isInteger(o.charm)&&o.charm>=0&&o.charm<5?o.charm:0;
  }
  const keys=new Set([...slots.map(String),...Object.keys(result.custom)]);
  for(const key of ['extraXP','legacyDays'])result[key]=Number.isSafeInteger(o[key])&&o[key]>0?o[key]:0;
+ if(restOptions().includes(o.restSeconds))result.restSeconds=o.restSeconds;
  if(pushValid(o.pushMax))result.pushMax=o.pushMax;
  result.daily={};result.frog=o.frog===true;
  for(const [d,r] of Object.entries(o.daily||{})){if(!/^202[67]-[0-9]{2}-[0-9]{2}$/.test(d)||!r)continue;const v=result.daily[d]={};for(let i=0;i<6;i++)if(typeof r[i]==='boolean')v[i]=r[i];if(Number.isSafeInteger(r.cost)&&r.cost>=0&&r.cost<1e10)v.cost=r.cost;
@@ -659,11 +669,70 @@ function bindAlerts(root){
 
 function bridge(){return '<button class="installHelp" data-setup><b>'+(standalone()?'Mis dispositivos':'Instalar Mochi')+'</b><span>Avisos y copias ›</span></button>'}
 function bindBridge(root){const b=root.querySelector('[data-setup]');if(b)b.onclick=appPanel}
+function restOptions(){return [60,90,120,180]}
+function remaining(p,now=Date.now()){
+ return p?.until&&!p.feel&&p.reps.length<p.plan.length?Math.max(0,Math.ceil((p.until-now)/1000)):0
+}
+function clockText(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function restMessage(p,waiting){
+ const i=p.reps.length,n=p.plan[i];
+ return (waiting?'¡Bien hecho! Descansa. Luego sigue la serie ':'¡Vamos! Puedes empezar la serie ')+(i+1)+' · '+n+(n===1?' flexión':' flexiones')
+}
+function restPanel(d,p){
+ if(d!==todayISO()||p.feel||p.reps.length===p.plan.length)return '';
+ if(!p.until)return '<label class="restPick">Descanso entre series<select data-seconds>'+restOptions().map(s=>'<option value="'+s+'" '+(s===(state.restSeconds||90)?'selected':'')+'>'+clockText(s)+'</option>').join('')+'</select></label>';
+ const s=remaining(p);
+ return '<div class="restBox" data-clock="'+p.until+'"><div class="restLine"><img alt="" src="./mochi-180.png"><strong role="status">'+restMessage(p,s)+'</strong></div><div class="restControls" '+(s?'':'hidden')+'><b role="timer" aria-label="Descanso restante">'+clockText(s)+'</b><button data-longer>+30 s</button><button data-skip>Empezar ya</button></div></div>'
+}
+let restAudio,restTick;
+function enableChime(){
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;restAudio??=new AC();restAudio.resume().catch(()=>{})}catch{}
+}
+function chime(){
+ const c=restAudio;if(c?.state!=='running')return;
+ try{[523,784].forEach((hz,i)=>{
+ const osc=c.createOscillator(),gain=c.createGain(),t=c.currentTime+i*.16;
+ osc.frequency.value=hz;gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(.12,t+.025);gain.gain.exponentialRampToValueAtTime(.001,t+.32);
+ osc.connect(gain);gain.connect(c.destination);osc.start(t);osc.stop(t+.34)
+ })}catch{}
+}
+function tickRest(){
+ clearTimeout(restTick);
+ const d=todayISO(),p=state.daily[d]?.push;
+ if(!p?.until||p.feel)return;
+ const s=remaining(p);
+ let signal=false;
+ document.querySelectorAll('[data-clock]').forEach(box=>{
+  if(Number(box.dataset.clock)!==p.until)return;
+  const line=box.querySelector('.restControls');
+  if(s){line.querySelector('b').textContent=clockText(s);return}
+  if(line.hidden)return;
+  line.hidden=true;
+  box.querySelector('strong').textContent=restMessage(p,false);
+  box.parentElement.querySelector('[data-setpush]').hidden=false;
+  if(box.getClientRects().length&&document.visibilityState==='visible')signal=true
+ });
+ if(signal){
+  const bubble=document.querySelector(isMobile()?'#mobileContent .say':'#quickPanel .say');
+  if(bubble)bubble.textContent=restMessage(p,false);
+  toast(restMessage(p,false));if(Date.now()-p.until<3000)chime()
+ }
+ if(s)restTick=setTimeout(tickRest,Math.max(50,p.until-Date.now()-(s-1)*1000+10))
+}
+function changeRest(d,until,extra){
+ const p=state.daily[d]?.push,now=Date.now();
+ if(d!==todayISO()||d!==routineDate()||!remaining(p,now)||p.until!==until)return;
+ p.until=extra?Math.min(now+600000,p.until+30000):now;
+ persist();renderAll()
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tickRest()});
+window.addEventListener('pageshow',tickRest);
 function pushSum(values){return values.reduce((a,b)=>a+b,0)}
 function pushValid(n){return Number.isInteger(n)&&n>=1&&n<=100}
 function readPush(p){
  if(!p||!Array.isArray(p.plan)||!Array.isArray(p.reps)||!p.plan.length||p.plan.length>10||p.reps.length>p.plan.length||!p.plan.every(pushValid)||!p.reps.every(pushValid)||pushSum(p.plan)>100||!p.reps.length)return null;
- return {plan:p.plan.slice(),reps:p.reps.slice(),feel:['easy','same','hard'].includes(p.feel)?p.feel:''}
+ const timer=Number.isSafeInteger(p.until)&&p.until>0&&p.until<=Date.now()+900000&&!p.feel&&p.reps.length<p.plan.length?{until:p.until}:{};
+ return {...timer,plan:p.plan.slice(),reps:p.reps.slice(),feel:['easy','same','hard'].includes(p.feel)?p.feel:''}
 }
 function pushPlan(d){
  const max=state.pushMax||30,cap=Math.max(1,Math.floor(max/2));
@@ -697,7 +766,7 @@ function pushView(d,r,task){
  '<progress max="'+target+'" value="'+done+'"></progress><div class="sets">'+p.plan.map((n,j)=>'<div class="'+(j<i?'past':j===i&&!p.feel?'now':'')+'"><small>S'+(j+1)+'</small><b>'+(j<i?'✓ '+p.reps[j]:n)+'</b></div>').join('')+'</div>';
  if(p.feel)html+='<p>'+(done>=100?'¡Llegaste a 100! ': '¡Buen trabajo! ')+done+' flexiones. Mañana toca recuperar.</p><p>Próxima sesión · '+pushPlan(dayShift(d,1)).plan.join(' · ')+'</p><button data-push="edit">Editar sesión</button>';
  else{
- if(i<p.plan.length)html+='<form data-setpush="'+i+'"><label>Repeticiones hechas<input required type="number" min="1" max="100" inputmode="numeric" value="'+p.plan[i]+'"></label><button>Guardar serie '+(i+1)+'</button></form>';
+ if(i<p.plan.length)html+=restPanel(d,p)+'<form '+(remaining(p)&&d===todayISO()?'hidden ':'')+'data-setpush="'+i+'"><label>Repeticiones hechas<input required type="number" min="1" max="100" inputmode="numeric" value="'+p.plan[i]+'"></label><button>Guardar serie '+(i+1)+'</button></form>';
  if(i)html+='<button data-push="undo">Deshacer última serie</button><p><b>Cerrar sesión · ¿Cómo te fue?</b></p><div class="effort"><button data-push="easy">Fácil</button><button data-push="same">Justo</button><button data-push="hard">Difícil</button></div><small>Al elegir, guardas el entrenamiento y ganas 10 XP, incluso si terminaste antes.</small>';
  html+='<p>Descansa entre series. Siéntete libre de hacer menos. Para si hay dolor o pierdes la técnica.</p>'
  }
@@ -716,6 +785,8 @@ function savePush(d,action,value,index){
  else if(action==='undo'&&p.reps.length)p.reps.pop();
  else if(['easy','same','hard'].includes(action)&&p.reps.length)p.feel=action;
  else return;
+ delete p.until;
+ if(action==='set'&&d===todayISO()&&p.reps.length<p.plan.length)p.until=Date.now()+(state.restSeconds||90)*1000;
  state.daily[d]=r;
  if(p.reps.length)r.push=p;else delete r.push;
  if(p.feel||action==='edit'){routineSave('2');return}
@@ -725,7 +796,15 @@ function savePush(d,action,value,index){
 }
 function bindPush(root){
  const d=routineDate(),f=root.querySelector('[data-setpush]'),m=root.querySelector('[data-maxpush]');
- if(f)f.onsubmit=e=>{e.preventDefault();savePush(d,'set',f.querySelector('input').valueAsNumber,Number(f.dataset.setpush))};
+ const select=root.querySelector('[data-seconds]'),box=root.querySelector('[data-clock]');
+ if(select)select.onchange=()=>{const s=Number(select.value);if(restOptions().includes(s)){state.restSeconds=s;persist()}};
+ if(box){
+  const until=Number(box.dataset.clock);
+  box.querySelector('[data-longer]').onclick=()=>changeRest(d,until,true);
+  box.querySelector('[data-skip]').onclick=()=>changeRest(d,until,false);
+  tickRest()
+ }
+ if(f)f.onsubmit=e=>{e.preventDefault();if(remaining(state.daily[d]?.push))return;enableChime();savePush(d,'set',f.querySelector('input').valueAsNumber,Number(f.dataset.setpush))};
  if(m)m.onsubmit=e=>{e.preventDefault();savePush(d,'max',m.querySelector('input').valueAsNumber)};
  root.querySelectorAll('[data-push]').forEach(b=>b.onclick=()=>savePush(d,b.dataset.push))
 }
