@@ -1,5 +1,5 @@
 // Bump this version whenever a packaged resource changes.
-const name='mi-mochi-atlas-v23';
+const name='mi-mochi-atlas-v24';
 const assets=['./friends0.png','./friends1.png','./friends2.png','./friends3.png','./friends4.png','./friends5.png','./friends6.png','./friends7.png','./delfina.png','./secret.webp','./miximochis.webp','./index.html','./manifest.json','./mochi-180.png','./mochi-192.png','./mochi-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(name).then(c=>c.addAll(assets.map(a=>new Request(a,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mi-mochi-')&&k!==name).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

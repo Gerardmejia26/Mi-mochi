@@ -407,6 +407,25 @@ body>header{padding-inline:10px;gap:7px}
 .habitBox .savedHere{line-height:1.5;white-space:normal;overflow-wrap:anywhere}
 #report .diary button{background:#e7f2ed;padding:8px 12px;margin:3px 0;white-space:normal}
 #report .diary [data-verify]{background:#134e42;color:white}
+.habitBox button.relayBtn{background:#f1f6f4;border:1px solid #dbe9e5;color:#16493e;font-size:13px;border-radius:14px;padding:9px 12px;margin-top:7px;white-space:normal;width:100%;line-height:1.45}
+.relayBtn small{display:block;font-weight:500}
+[data-magic]:empty{display:none}
+.spellRoad,.talentBadge{background:linear-gradient(120deg,#eeeaff,#e6f4ff);color:#333d75;padding:14px;border-radius:18px;margin:12px 0;font-size:14px;line-height:1.4}
+.talentBadge small,.talentBadge b{display:block}.talentBadge b{font-size:18px;margin:5px 0}
+#album .spellRoad button,#album .talentBadge button,.habitBox button.talentBtn{background:#474389;color:#fff;border-radius:14px;padding:12px 14px;border:none;white-space:normal;font-weight:650;line-height:1.35;cursor:pointer}
+.habitBox button.talentBtn{width:100%;margin-top:8px}.prizeRow{display:flex;justify-content:space-between;font-size:12px;font-weight:700}
+.magicResult{background:#f4f1ff;border:1px solid #dedaf6;color:#302b68;font-size:14px;line-height:1.5;border-radius:14px;padding:12px;margin-top:8px;overflow-wrap:anywhere}
+.magicResult progress{display:block;width:100%;accent-color:#6762be}
+.spotlight{position:relative;overflow:hidden}.spellShower,.magicGarden{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.spellShower{z-index:5}.magicGarden i,.spellShower i{position:absolute;font-style:normal;font-size:18px;color:#ffe677}
+.spellShower i{bottom:45%;font-size:20px}.parade{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+#album .parade .mixArt,.parade img{width:100%;height:auto}
+@media(prefers-reduced-motion:no-preference){
+ .spellShower i{animation:spellRise 1.7s ease-out both}
+ .magicGarden i{animation:gardenFloat 3.7s ease-in-out infinite alternate}
+ @keyframes spellRise{from{transform:translateY(65px) scale(.4);opacity:0}30%{opacity:1}to{transform:translate(var(--drift),-75px) rotate(30deg);opacity:0}}
+ @keyframes gardenFloat{to{transform:translate(7px,-10px) rotate(12deg)}}
+}
 </style></head>
 <body>
 <noscript><div class="noscript"><strong>ATLAS necesita JavaScript.</strong> Esta vista previa no ejecuta el calendario. Abre el enlace web de ATLAS en Safari o Chrome para utilizarlo.</div></noscript>
@@ -867,12 +886,138 @@ function trailSecret(c){
  return '✦ Encuentro '+(c.secrets+1)+'/20 · '+(left===1?'Falta 1 misión':'Faltan '+left+' misiones')
 }
 function medal(i){return ['✿','★','☾','◆','♥'][i%5]}
+function talentBook(){
+ return [
+ ['🌱','Salto de nivel','Calcula cuántas misiones te separan del siguiente nivel.',v=>{const n=100-v.xp%100;return 'Nivel '+(2+Math.floor(v.xp/100))+' a '+Math.ceil(n/10)+' misiones. Llevas '+v.xp+' XP.'}],
+ ['🐾','Salto sorpresa','Elige al azar una misión pendiente de hoy.',v=>v.pending.length?'Mi elección para ti · '+pickSpark(v.pending):'¡Día completo! Te regalo una lluvia de huellas.'],
+ ['🫧','Marea tranquila','Lanza una pausa guiada de 30 segundos con burbujas.',v=>clockGift(30,'Deja que las burbujas suban. Respira a tu ritmo.','Se acabó la pausa. ¿Cómo te sientes?')],
+ ['🎁','Bolsa sorpresa','Saca un recuerdo distinto por misión desde 3 ♥ hasta 10 ♥.',v=>{
+   const gifts=['un mapa diminuto','un botón de luna','una pluma turquesa','una semilla de sol','un trébol de papel','un farol de bolsillo','una estrella fugaz','una concha violeta'];
+   const n=Math.min(10,v.c.hearts[3]);return 'En el bolsillo '+(n-2)+' encontré '+gifts[(n-3)%8]+'. '+(n<10?'La próxima misión juntas abre otro bolsillo.':'¡Ya encontraste los ocho recuerdos!')+giftRow(n)
+ }],
+ ['🦄','Deseo de luz','Ilumina una pregunta para cerrar tu día.',v=>pickSpark(['¿Qué hiciste hoy que ayer parecía difícil?','¿A quién te gustaría agradecer algo de hoy?','¿Qué parte de tu día repetirías?','¿Qué puedes dejar para mañana sin culpa?'])],
+ ['🦅','Vista de águila','Detecta el día de la semana en que más misiones completas.',v=>{
+   const bins=Array(7).fill(0);for(const d of v.days)bins[new Date(d+'T12:00Z').getUTCDay()]+=routineCount(v.book[d]);
+   const high=Math.max(...bins);return 'Tu cima · '+['domingo','lunes','martes','miércoles','jueves','viernes','sábado'].filter((_,i)=>bins[i]===high).join(', ')+' · '+high+' misiones acumuladas.'
+ }],
+ ['🦀','Pinza doble','Agrupa hasta dos pendientes para hacer más fácil el cierre.',v=>v.pending.slice(0,2).join(' → ')||'¡Ambas pinzas están libres! Todo registrado.'],
+ ['🌊','Radar de olas','Traza la evolución de tus últimas cinco sesiones de flexiones.',v=>v.sessions.slice(-5).map(d=>chartDate(d)+' · '+v.reps(d)).join(' → ')||'Tu primera sesión cerrada iniciará la ola.'],
+ ['🐙','Ocho brazos','Reúne ocho indicadores de tus últimos siete días.',v=>[
+  v.week.length+' días activos',v.sum(v.week,routineCount)+' misiones',v.sum(v.week,medCount)+' registros de suplementos',v.count(v.week,r=>r.free)+' prácticas',v.count(v.week,r=>r.rest)+' descansos',v.sum(v.week,r=>pushSum(r.push?.reps||[]))+' flexiones',v.count(v.week,r=>r.cost!=null)+' cierres de gastos',v.count(v.week,v.full)+' días completos'].join(' · ')],
+ ['🐚','Paso lento','Abre un minuto de concentración para una sola tarea.',v=>clockGift(60,'Elige algo pequeño. Solo tú y esa tarea.','¡Un minuto para ti!')],
+ ['🐎','Galope','Convierte tus minutos de práctica libre de este mes en horas.',v=>{const n=v.sum(v.month,r=>r.free?.minutes||0);return 'Este mes llevas '+Math.floor(n/60)+' h y '+n%60+' min con duración registrada.'}],
+ ['👏','Aplausómetro','Encuentra el día con más misiones de tu historial.',v=>{const d=v.days.reduce((a,b)=>routineCount(v.book[a])>routineCount(v.book[b])?a:b,v.t);return '¡Aplausos por el '+chartDate(d)+' de '+d.slice(0,4)+'! '+routineCount(v.book[d])+' misiones.'}],
+ ['🔥','Fuego de vuelta','Encuentra tus regresos después de una pausa de dos días o más.',v=>{const dates=v.days.filter((d,i)=>i&&d>=dayShift(v.days[i-1],3));return dates.length?'Has vuelto '+dates.length+' veces. Último regreso · '+chartDate(dates.at(-1)):'Tu primera pausa larga dejará aquí su historia de regreso.'}],
+ ['🐘','Memoria gigante','Recupera el primer día de tu aventura.',v=>{const d=v.days[0];return 'Empezaste el '+chartDate(d)+' de '+d.slice(0,4)+' con '+routineCount(v.book[d])+' misiones. Hoy llevas '+v.days.length+' días activos.'}],
+ ['🐋','Eco profundo','Compara tus misiones de los últimos siete días con los siete anteriores.',v=>{const prev=v.days.filter(d=>d>=dayShift(v.t,-13)&&d<dayShift(v.t,-6));return 'Últimos 7 días · '+v.sum(v.week,routineCount)+' misiones. '+(prev.length?'Siete anteriores · '+v.sum(prev,routineCount):'Sin registros en los siete anteriores.')}],
+ ['🪽','Vuelo libre','Sortea una modalidad de práctica que no registraste esta semana.',v=>{const options=activities().slice(0,5).filter(([k])=>!v.week.some(d=>v.book[d].free?.type===k));return options.length?'Para tu próxima práctica, si te apetece · '+pickSpark(options)[1]:'¡Exploraste las cinco modalidades esta semana!'}],
+ ['❄️','Huella polar','Dibuja tu racha de actividad de los últimos 14 días.',v=>Array.from({length:14},(_,i)=>v.days.includes(dayShift(v.t,i-13))?'◆':'·').join(' ')+' · Cada diamante es un día con misiones. Hoy queda a la derecha.'],
+ ['🦁','Rugido','Calcula cuánto falta para superar tu mejor racha.',v=>'Racha actual · '+v.p.run+' días. '+(v.p.best-v.p.run+1)+' días activos más para un nuevo récord.'],
+ ['🔭','Cuello de telescopio','Anticipa los próximos tres encuentros clásicos sin revelar nombres.',v=>v.c.list.slice(v.c.count,20).slice(0,3).map(m=>(m[1]-v.c.points)+' huellas').join(' · ')||'¡Todos los clásicos están aquí!'],
+ ['🪺','Nido de oro','Encuentra cuántos días cerraste sin gastos este mes.',v=>'Tu nido guarda '+v.count(v.month,r=>r.cost===0)+' huevos de oro · uno por día registrado sin gastos.'],
+ ['🐢','Escudo de calma','Ilumina los descansos previstos del último mes móvil.',v=>v.days.filter(d=>d>=dayShift(v.t,-29)&&v.book[d].rest).map(chartDate).join(' · ')||'Sin descansos registrados en 30 días. Descansar también cuenta.'],
+ ['🦊','Rastro perdido','Busca al amigo que lleva más tiempo sin acompañarte.',v=>{const last={};for(const d of v.days)for(const i of v.ids(d))last[i]=d;const i=Object.keys(last).map(Number).filter(i=>i!==v.c.id&&owns(v.c,i)).sort((a,b)=>last[a].localeCompare(last[b]))[0];return i==null?'Otra amistad aparecerá aquí cuando compartan una misión.':mixShort(v.c.list[i])+' te espera desde el '+chartDate(last[i])+'.'}],
+ ['🍃','Estanque','Cuenta tus saltos de una amistad a otra en un mismo día.',v=>{const n=v.days.filter(d=>new Set(v.ids(d)).size>1).length;return 'En '+n+' días compartiste misiones con más de un compañero.'}],
+ ['🪿','Formación en V','Forma un equipo de tres amigos con menos corazones.',v=>v.owned.filter(i=>i!==v.c.id).sort((a,b)=>v.c.hearts[a]-v.c.hearts[b]).slice(0,3).map(i=>mixShort(v.c.list[i])+' · '+v.c.hearts[i]+' ♥').join(' / ')],
+ ['🪙','Alcancía','Calcula el promedio de gasto por día registrado este mes.',v=>{const a=v.month.filter(d=>v.book[d].cost!=null);return a.length?money(Math.round(v.sum(a,r=>r.cost)/a.length))+' por día registrado · '+a.length+' cierres.':'Registra un cierre de gastos para calcular el promedio.'}],
+ ['🐊','Dientes de sierra','Compara las rondas de tu sesión más reciente de flexiones.',v=>{const d=v.sessions.at(-1);if(!d)return 'Aparecerá al cerrar una sesión.';const a=v.book[d].push.reps;return a.join(' · ')+' flexiones. Tu ronda más alta fue la '+(a.indexOf(Math.max(...a))+1)+'.'}],
+ ['🦏','Cuerno de fuerza','Busca tu mayor número de flexiones en una sola ronda.',v=>{const max=v.sessions.reduce((n,d)=>Math.max(n,...v.book[d].push.reps),0);return max?'Récord en una ronda de sesión cerrada · '+max:'Cierra una sesión para ver tu récord.'}],
+ ['🐬','Corriente marina','Suma tus flexiones de todos los días, incluidas rondas parciales.',v=>'Has registrado '+v.sum(v.entries,r=>pushSum(r.push?.reps||[]))+' flexiones en total.'],
+ ['🦉','Mirada nocturna','Encuentra el último día en que completaste todas tus misiones.',v=>{const d=v.days.filter(d=>v.full(v.book[d])).at(-1);return d?'Último día completo · '+chartDate(d)+' de '+d.slice(0,4)+'.':'Tu primer día completo encenderá este farol.'}],
+ ['🐕','Olfato de tesoros','Descubre qué práctica libre eliges más a menudo.',v=>{const a=activities().map(([k,n])=>[n,v.count(v.days,r=>r.free?.type===k)]).sort((a,b)=>b[1]-a[1]);return a[0][1]?a.filter(x=>x[1]===a[0][1]).map(x=>x[0]).join(', ')+' · '+a[0][1]+' sesiones.':'Aún no registraste prácticas libres.'}],
+ ['🪁','Salto del calendario','Busca tu mejor semana de lunes a domingo por misiones.',v=>{const bins={};for(const d of v.days){const k=firstMonday(d);bins[k]=(bins[k]||0)+routineCount(v.book[d])}const k=Object.keys(bins).sort((a,b)=>bins[b]-bins[a])[0];return 'Semana del '+chartDate(k)+' de '+k.slice(0,4)+' · '+bins[k]+' misiones.'}],
+ ['🐝','Panal','Convierte cada día completo del mes en una celda dorada.',v=>{const n=v.count(v.month,v.full);return '⬢'.repeat(n)+' '+n+' días completos este mes.'}],
+ ['🦞','Cierre de pinzas','Detecta días con actividad y gastos sin cerrar en los últimos siete días.',v=>v.week.filter(d=>v.book[d].cost==null&&!v.book[d][3]).map(chartDate).join(' · ')||'Todos los días activos de esta semana móvil tienen cierre.'],
+ ['🦘','Relevo','Elige al azar un compañero disponible para tu próxima misión.',v=>'¡Te paso el relevo, '+mixShort(v.c.list[pickSpark(v.owned.filter(i=>i!==v.c.id))])+'! Búscame en Mi colección.'],
+ ['🛡️','Armadura','Cuenta los días en los que registraste las tres áreas.',v=>v.count(v.days,r=>medCount(r)&&missionKeys(r).includes('move')&&missionKeys(r).includes('money'))+' días con suplementos, movimiento o descanso y cierre de gastos.'],
+ ['🕊️','Pluma viajera','Trae una postal al azar de un día anterior.',v=>{const d=pickSpark(v.days.filter(d=>d<v.t));return d?chartDate(d)+' de '+d.slice(0,4)+' · '+routineCount(v.book[d])*10+' XP · '+(v.book[d].free?activityText(v.book[d].free):v.reps(d)+' flexiones'):'Mañana tendrás tu primera postal.'}],
+ ['🌈','Camaleón','Muestra los días activos de cada mes del año.',v=>months.map((m,i)=>m.slice(0,3)+' '+v.days.filter(d=>d.slice(0,4)===v.t.slice(0,4)&&+d.slice(5,7)===i+1).length).join(' · ')],
+ ['🦍','Puño de roca','Calcula la diferencia entre tu primera y tu última sesión de flexiones.',v=>v.sessions.length<2?'Aparecerá después de dos sesiones cerradas.':'Primera · '+v.reps(v.sessions[0])+' / Última · '+v.reps(v.sessions.at(-1))+' · Cambio de '+(v.reps(v.sessions.at(-1))-v.reps(v.sessions[0]))+' flexiones.'],
+ ['🕸️','Red de afectos','Teje un mapa de tus cinco amistades más fuertes.',v=>v.owned.filter(i=>v.c.hearts[i]).sort((a,b)=>v.c.hearts[b]-v.c.hearts[a]).slice(0,5).map(i=>mixShort(v.c.list[i])+' '+v.c.hearts[i]+' ♥').join(' · ')],
+ ['🎆','Gran festival','Reúne a los amigos con habilidad en un desfile animado.',v=>({parade:true,text:'¡Hoy desfilan '+v.earned.length+' amigos con su propio talento!'})]
+ ]
+}
+function giftRow(n){return ' · '+['🗺️','🌙','🪶','🌻','🍀','🏮','🌠','🐚'].map((g,i)=>n>=i+3?g:'○').join(' ')}
+function pickSpark(a){return a[Math.floor(Math.random()*a.length)]}
+function clockGift(seconds,text,finish){return {seconds,text,finish}}
+function talents(c){
+ const owned=c.list.map((_,i)=>i).filter(i=>owns(c,i));
+ const earned=owned.filter(i=>c.hearts[i]>=3);
+ const waiting=owned.filter(i=>c.hearts[i]<3&&i!==c.id).sort((a,b)=>c.hearts[b]-c.hearts[a]||b-a);
+ const prizes=[[3,'Flores de cerezo','🌸'],[8,'Luciérnagas','✦'],[16,'Mariposas','🦋'],[25,'Destellos','💎'],[40,'Arcoíris','🌈']];
+ return {owned,earned,next:waiting[0],prizes}
+}
+function castTalent(i,t=todayISO()){
+ const c=mixStats(t),{owned,earned}=talents(c);
+ if(i!==c.id||!earned.includes(i))return null;
+ const book=state.daily,r=book[t]||{},entries=Object.keys(book).filter(d=>d<=t&&entryCount(book[d])).sort();
+ const days=entries.filter(d=>routineCount(book[d])),week=days.filter(d=>d>=dayShift(t,-6)),month=days.filter(d=>d.slice(0,7)===t.slice(0,7));
+ const pending=planned(t,r).filter(m=>!r[m.key]).map(m=>'revisar el registro de '+m.name);
+ if(!missionKeys(r).includes('move'))pending.push('registrar movimiento o descanso');
+ if(!missionKeys(r).includes('money'))pending.push('revisar los gastos');
+ const value=talentBook()[i][3]({t,c,book,days,entries,week,month,owned,earned,pending,
+  xp:(state.extraXP||0)+10*c.points,p:petStats(book,t,state.hard),
+  sessions:days.filter(d=>book[d].push?.feel),reps:d=>pushSum(book[d]?.push?.reps||[]),
+  full:r=>routineCount(r)===(r.goal||target(r)),ids:d=>missionKeys(book[d]).map(k=>book[d].bonds?.[k]).filter(j=>owns(c,j)),
+  sum:(dates,fn)=>dates.reduce((n,d)=>n+fn(book[d]),0),count:(dates,fn)=>dates.filter(d=>fn(book[d])).length});
+ return typeof value==='string'?{text:value}:value
+}
+function nextTalent(c){
+ const {next}=talents(c);
+ if(next===undefined||c.hearts[c.id]<3)return '';
+ const missing=3-c.hearts[next];
+ return '<button class="relayBtn" data-relay="'+next+'">Próximo compañero · '+mixShort(c.list[next])+'<small>'+missing+' ♥ para '+talentBook()[next][1]+' ›</small></button>'
+}
+function talentPath(c){
+ const {earned,next,prizes}=talents(c),n=earned.length,goal=prizes.find(a=>a[0]>n),list=talentBook();
+ return '<section class="spellRoad"><b>Habilidades · '+n+'/40</b><progress aria-label="Habilidades reunidas" max="40" value="'+n+'"></progress>'+
+ '<div class="prizeRow">'+prizes.map(([k,label,symbol])=>'<span title="'+label+'">'+(n>=k?symbol:'○')+' '+k+'</span>').join('')+'</div>'+
+ '<p>'+(goal?'Al reunir '+goal[0]+' habilidades aparecen '+goal[1].toLowerCase()+' en tu paisaje.':'¡Desbloqueaste el paisaje completo!')+'</p>'+
+ (next===undefined?'': '<button data-suggest="'+next+'">Prueba con '+mixShort(c.list[next])+' · '+(3-c.hearts[next])+' ♥ para '+list[next][1]+' ›</button>')+'</section>'
+}
+function talentBadge(c,i){
+ const [icon,name,description]=talentBook()[i],left=3-c.hearts[i];
+ return '<div class="talentBadge"><small>'+(left>0?'FALTAN '+left+' ♥':'✓ DESBLOQUEADA')+'</small><b>'+icon+' '+name+'</b><p>'+description+'</p>'+
+ (left>0?'':i===c.id?'<button data-cast="'+i+'">Usar habilidad</button><div role="status" data-magic></div>':'Elige a '+mixShort(c.list[i])+' para usarla.')+'</div>'
+}
+function gardenMagic(c){
+ const {earned,prizes}=talents(c);
+ return '<div class="magicGarden" aria-hidden="true">'+prizes.filter(([n])=>earned.length>=n).map(([n,label,icon],j)=>'<i style="left:'+ [13,78,21,86,7][j]+'%;bottom:'+ [17,40,55,9,45][j]+'%;animation-delay:-'+j+'s">'+icon+'</i>').join('')+'</div>'
+}
+function runMagic(root,i){
+ const result=castTalent(i);if(!result)return;
+ const out=root.querySelector('[data-magic]');if(!out)return;
+ const [icon]=talentBook()[i];
+ clearTimeout(out.timer);
+ const stage=root.querySelector('.vista')||root.querySelector('.spotlight');
+ if(stage){
+  stage.querySelector('.spellShower')?.remove();
+  const fx=document.createElement('span');fx.className='spellShower';fx.setAttribute('aria-hidden','true');
+  fx.innerHTML=Array.from({length:9},(_,j)=>'<i style="left:'+(5+j*10)+'%;animation-delay:'+(j%4)*.11+'s;--drift:'+((j%3-1)*19)+'px">'+icon+'</i>').join('');
+  stage.appendChild(fx);setTimeout(()=>fx.remove(),2300)
+ }
+ if(root.querySelector('.touchPet'))petBurst(root,'joy');
+ const cast=result.parade?mixStats():null;
+ out.innerHTML='<div class="magicResult">'+esc(result.text)+(result.parade?'<div class="parade">'+talents(cast).earned.map(j=>mixArt(cast.list[j])).join('')+'</div>':'')+'</div>';
+ if(result.seconds){
+  const finish=Date.now()+result.seconds*1000,box=out.firstElementChild;
+  box.innerHTML+='<progress max="'+result.seconds+'" value="0"></progress><b aria-live="off"></b>';
+  function tick(){
+   if(!box.isConnected)return;
+   const left=Math.max(0,Math.ceil((finish-Date.now())/1000));
+   box.querySelector('progress').value=result.seconds-left;
+   box.querySelector('b').textContent=left+' s';
+   if(left)out.timer=setTimeout(tick,500);else box.textContent=result.finish
+  }
+  tick()
+ }
+}
 function bondPanel(c,i){
  const n=c.hearts[i],level=rank(n),on=state.pins?.[i],goals=[0,1,3,6,10];
- const rewards=['Primer encuentro','Saludo feliz','Brújula de misiones','Broche '+medal(i),'Aurora'];
+ const rewards=['Primer encuentro','Saludo feliz',talentBook()[i][1]+' y brújula','Broche '+medal(i),'Aurora'];
  return '<div class="bonds"><b>'+mixShort(c.list[i])+' · Amistad '+level+'/5 · '+n+' ♥</b><progress aria-label="Amistad" value="'+n+'" max="10"></progress>'+
  '<p>'+(level===5?'¡Inseparables! Tu cielo brilla cuando están juntas.':(goals[level]-n)+' ♥ para desbloquear '+rewards[level])+'.</p>'+ 
- '<details class="bondHelp"><summary>¿Qué son los puntos de amistad?</summary><p>Un corazón es un punto de amistad. Cada misión nueva suma 1 ♥ al compañero que te acompaña. Cambiar de personaje conserva lo que ganaste con cada uno.</p><p>Si haces dos misiones con Dinolivia y una con Sapedro, tendrán 2 ♥ y 1 ♥. Los 3 ♥ juntos cuentan para descubrir personajes secretos. Los corazones no se gastan.</p><p>Las rondas de flexiones forman una sola misión. Editar un gasto o repetir una marca no suma otro corazón.</p></details>'+
+ talentBadge(c,i)+'<details class="bondHelp"><summary>¿Qué son los puntos de amistad?</summary><p>Un corazón es un punto de amistad. Cada misión nueva suma 1 ♥ al compañero que te acompaña. Cambiar de personaje conserva lo que ganaste con cada uno.</p><p>Si haces dos misiones con Dinolivia y una con Sapedro, tendrán 2 ♥ y 1 ♥. Los 3 ♥ juntos cuentan para descubrir personajes secretos. Los corazones no se gastan.</p><p>Las rondas de flexiones forman una sola misión. Editar un gasto o repetir una marca no suma otro corazón.</p></details>'+
  rewards.map((a,j)=>'<div class="'+(j<level?'earned':'')+'">'+(j<level?'✓ ':'○ ')+a+' <small>'+goals[j]+' ♥</small></div>').join('')+
  (level>=2?'<p>Toca a tu compañero en Inicio para ver su saludo. '+(level>=3?'Usa la brújula para elegir la próxima misión.':'')+'</p>':'')+
  (level>=4?'<button data-pin="'+i+'">'+(on?'Quitar':'Poner')+' broche '+medal(i)+'</button>':'')+'</div>'
@@ -925,7 +1070,7 @@ function trailLabel(c){
 }
 function albumLink(t){
  const c=mixStats(t);
- return '<button class="albumLink" data-album><span><b>'+c.name+' · Amistad '+rank(c.hearts[c.id])+'/5 · '+c.hearts[c.id]+' ♥</b><small>+1 ♥ por misión con este compañero</small><small>Mi colección · '+c.count+'/20 clásicos · '+c.secrets+'/20 secretos</small><small>'+trailSecret(c)+'</small><small>'+trailLabel(c)+'</small><progress max="'+(c.next?.[1]||300)+'" value="'+c.points+'"></progress></span>'+(c.next?mystery(c.next):mixArt(c.list[c.id]))+'<strong>›</strong></button>'
+ return '<button class="albumLink" data-album><span><b>'+c.name+' · Amistad '+rank(c.hearts[c.id])+'/5 · '+c.hearts[c.id]+' ♥</b><small>'+(c.hearts[c.id]<3?(3-c.hearts[c.id])+' ♥ para '+talentBook()[c.id][1]:talents(c).earned.length+'/40 habilidades · Ver colección')+'</small><small>Mi colección · '+c.count+'/20 clásicos · '+c.secrets+'/20 secretos</small><small>'+trailSecret(c)+'</small><small>'+trailLabel(c)+'</small><progress max="'+(c.next?.[1]||300)+'" value="'+c.points+'"></progress></span>'+(c.next?mystery(c.next):mixArt(c.list[c.id]))+'<strong>›</strong></button>'
 }
 function mixHistory(s,t,p){
  const c=mixStats(t);
@@ -945,10 +1090,10 @@ function drawAlbum(){
  function card(a,i){
   const ok=owns(c,i),secret=i>=20&&!ok;
   return '<button data-mix="'+i+'" aria-pressed="'+(idx===i)+'">'+(ok?mixArt(a):box(i))+
-  '<b>'+(ok?mixShort(a):secret?'Secreto '+(i-19):'¿Quién es? · '+(i+1))+'</b><small>'+(ok?(i===c.id?'♥ ':'')+'Nv. '+rank(c.hearts[i])+' · '+c.hearts[i]+' ♥':secret?a[1]+' ♥':a[1]+(a[1]===1?' huella':' huellas'))+'</small></button>'
+  '<b>'+(ok?mixShort(a):secret?'Secreto '+(i-19):'¿Quién es? · '+(i+1))+'</b><small>'+(ok?(i===c.id?'♥ ':'')+(c.hearts[i]>=3?talentBook()[i][0]+' ':'')+'Nv. '+rank(c.hearts[i])+' · '+c.hearts[i]+' ♥':secret?a[1]+' ♥':a[1]+(a[1]===1?' huella':' huellas'))+'</small></button>'
  }
  $('mixBody').innerHTML='<div class="mixStats"><b>'+ (c.count+c.secrets)+' de 40</b><span>'+c.total+' ♥ en total</span></div>'+
- '<div class="spotlight">'+(owned?mixArt(m):box(idx))+'<div><small>'+(idx===c.id?'TE ACOMPAÑA':owned?'EN TU COLECCIÓN':'POR DESCUBRIR')+'</small><h3>'+(owned?m[2]:'¿Quién es este Miximochi?')+'</h3>'+
+ talentPath(c)+'<div class="spotlight">'+(owned?mixArt(m):box(idx))+'<div><small>'+(idx===c.id?'TE ACOMPAÑA':owned?'EN TU COLECCIÓN':'POR DESCUBRIR')+'</small><h3>'+(owned?m[2]:'¿Quién es este Miximochi?')+'</h3>'+
  (owned?'<p>'+m[3]+'</p>'+(idx===c.id?'':'<button data-equip="'+idx+'">Elegir a '+mixShort(m)+'</button>'):hidden?'<p>«'+m[3]+'»</p><b>Faltan '+(m[1]-c.total)+' ♥</b>':'<p>Se desbloquea con '+m[1]+(m[1]===1?' huella.':' huellas.')+'</p>')+'</div></div>'+
  (owned?bondPanel(c,idx):'')+
  '<details class="mystery" '+(idx>=20?'open':'')+'><summary>'+trailSecret(c)+'</summary><p>El primer encuentro llega con 5 ♥ en total. Después, uno cada 10 ♥ entre todos tus amigos. Toca una incógnita para leer su pista.</p><div class="mixGrid">'+c.list.slice(20).map((a,i)=>card(a,i+20).replace("data-mix=","data-secret=")).join('')+'</div></details>'+
@@ -969,6 +1114,8 @@ function chooseMix(idx){
 $('mixExit').onclick=()=>$('album').close();
 $('mixBody').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.suggest!==undefined){openAlbum(Number(b.dataset.suggest));return}
+ if(b.dataset.cast!==undefined){runMagic($('mixBody'),Number(b.dataset.cast));return}
  if(b.dataset.pin!==undefined){
   const i=Number(b.dataset.pin),c=mixStats();if(!owns(c,i)||c.hearts[i]<6||loadingProblem)return;
   state.pins??={};state.pins[i]=!state.pins[i];persist();renderAll();return
@@ -1201,11 +1348,13 @@ function world(p,xp,img,t){
 <path fill="#65a374" d="M0 96Q160 157 420 96V150H0"/>
 <ellipse fill="#346844" opacity=".22" cx="210" cy="105" rx="51" ry="6"/></svg>
  <span class="flowers">✿　✧　✿</span><span class="flowers right">✿　✿</span>
- <div class="petSpark" aria-hidden="true">${'<span>♥</span>'.repeat(7)}</div>
+ ${gardenMagic(c)}<div class="petSpark" aria-hidden="true">${'<span>♥</span>'.repeat(7)}</div>
  <i class="glowBug"></i><i class="glowBug second"></i>
  <button class="touchPet" aria-label="Saludar a ${name}">${c.id<2?'<img alt="" src="'+img+'">':c.id===2?delfina():friendSprite(c.id)}<span class="trinket">${charm(i)}</span>${c.hearts[c.id]>=6&&state.pins?.[c.id]?'<span class="pin">'+medal(c.id)+'</span>':''}</button>
  <span class="mood">${mood}</span><b class="points">${xp} XP</b></div></div>
  ${p.recover?'<div class="rejoin"><b>Reencuentro · '+(3-p.recover)+' de 3</b><progress aria-label="Misiones de reencuentro" value="'+(3-p.recover)+'" max="3"></progress><small>Cualquier misión cuenta, también en días distintos.</small></div>':''}
+ ${c.hearts[c.id]>=3?'<button class="talentBtn" data-cast="'+c.id+'">'+talentBook()[c.id][0]+' Usar '+talentBook()[c.id][1]+'</button><div role="status" data-magic></div>':''}
+ ${nextTalent(c)}
  ${albumLink(t)}
  ${c.hearts[c.id]>=3?'<button class="compass" data-compass>✧ '+c.name+' · ¿Qué sigue?</button>':''}
  <div class="vitals">${meter('Vitalidad',p.life)}${meter('Energía',p.energy)}</div>
@@ -1232,6 +1381,10 @@ function greet(root){
  const c=mixStats(t);lines.unshift(c.list[c.id][3],...companionLines(t));
  if(p.recover)lines.unshift('Para volver a empezar basta con un registro. Podemos ir de a poquito.');
  if(c.hearts[c.id])lines.unshift(['(◕‿◕) ♥','(づ｡◕‿‿◕｡)づ','(✧ᴗ✧)','(◠‿◠)♡'][c.id%4]+' ¡Ya tenemos '+c.hearts[c.id]+' ♥ juntas!');
+ const relay=root.querySelector('[data-relay]');
+ if(relay)relay.onclick=()=>openAlbum(Number(relay.dataset.relay));
+ const power=root.querySelector('[data-cast]');
+ if(power)power.onclick=()=>runMagic(root,Number(power.dataset.cast));
  const compass=root.querySelector('[data-compass]');
  if(compass)compass.onclick=()=>{
   const row=state.daily[t]||{},keys=missionKeys(row),pending=planned(t,row).find(m=>!row[m.key]);
@@ -1695,7 +1848,8 @@ function routineSave(k,cost){
   const unlocked=charms.filter(c=>old.stars<c[1]&&now.stars>=c[1]).map(c=>c[0]);
   const collection=mixStats();
   const level=rank(collection.hearts[prior.id]);
-  const news=[collection.secrets>prior.secrets?'¡Nuevo encuentro secreto! Abre Mi colección.':'',level>rank(prior.hearts[prior.id])?prior.name+' · Amistad '+level+' · '+['','','Saludo feliz','Brújula','Broche','Aurora'][level]:''].filter(Boolean).join(' · ');
+  const team=talents(collection),prize=team.earned.length>talents(prior).earned.length&&team.prizes.find(([n])=>n===team.earned.length);
+  const news=[prize?'¡Nuevo paisaje! '+prize[1]:'',collection.secrets>prior.secrets?'¡Nuevo encuentro secreto! Abre Mi colección.':'',level>rank(prior.hearts[prior.id])?prior.name+' · Amistad '+level+' · '+['','','Saludo feliz',talentBook()[prior.id][1]+' desbloqueada','Broche','Aurora'][level]:''].filter(Boolean).join(' · ');
   if(news){if(bubble)bubble.textContent=news;toast(news+' · +10 XP',true)}
   else if(collection.count>prior.count){
    const text='¡Llegó '+mixShort(collection.list[collection.count-1])+'! Abre Mi colección para elegirlo.';

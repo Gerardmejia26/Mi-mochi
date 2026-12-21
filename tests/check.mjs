@@ -430,3 +430,32 @@ assert.ok(run(`(()=>{
  return styles.size===37&&bondPanel(mixStats(),3).includes('puntos de amistad')
 })()`));
 console.log('PASS 37 unique idle and celebration rows, active pet, album, secrets and friendship guide')
+assert.ok(run(`(()=>{
+ const d='2027-06-30';todayISO=()=>d;quickDate=d;state=validateBackup(initial());
+ if(castTalent(0)!==null||routine().includes('data-cast=')||new Set(talentBook().map(a=>a[1])).size!==40)return false;
+ if(talentPath(mixStats()).includes(talentBook()[20][1]))return false;
+ for(let i=0;i<40;i++){
+  state.daily[dayShift(d,-i)]={0:true,rest:true,cost:0,bonds:{0:i,move:i,money:i}};
+ }
+ state.mixPeak=300;state.secretPeak=195;state=validateBackup(state);
+ if(talents(mixStats()).earned.length!==40||!gardenMagic(mixStats()).includes('🌈'))return false;
+ for(let i=0;i<40;i++){
+  state.buddy=i;const before=JSON.stringify(state),res=castTalent(i);
+  if(!res.text||/undefined|NaN/.test(res.text)||JSON.stringify(state)!==before||!routine().includes(talentBook()[i][1])||castTalent((i+1)%40)!==null)throw Error('power '+i);
+  if(i===2&&res.seconds!==30||i===3&&!res.text.includes('mapa')||i===39&&!res.parade)return false
+ }
+ state.buddy=3;quickDate=dayShift(d,-3);routineSave('clear');
+ return castTalent(3)===null&&talents(mixStats()).earned.length===39
+})()`));
+console.log('PASS 40 distinct abilities, retroactive hearts, active-only use, milestones, privacy, no duplicate rewards')
+assert.ok(run(`(()=>{
+ const d='2027-06-30';quickDate=d;state=validateBackup(initial());
+ routineSave('zero');routineSave('rest');routineSave('0');
+ const el={innerHTML:''},root={querySelector:s=>s==='[data-magic]'?el:null};
+ runMagic(root,0);
+ if(!el.innerHTML.includes('70 XP')&&!el.innerHTML.includes('7 misiones'))return false;
+ if(!nextTalent(mixStats()).includes('data-relay')||!routine().includes('data-cast="0"'))return false;
+ const saved=JSON.parse(JSON.stringify(state));state=validateBackup(saved);
+ return !!castTalent(0)&&!castTalent(1)&&talents(mixStats()).earned.length===1
+})()`));
+console.log('PASS level 3 activation, rendered result, ready to switch and backup restoration')
