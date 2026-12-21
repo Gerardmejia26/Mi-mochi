@@ -386,6 +386,19 @@ body>header{padding-inline:10px;gap:7px}
  @keyframes delfIdle{from{background-position:0 0}to{background-position:100% 0}}
  @keyframes delfParty{from{background-position:0 100%}to{background-position:100% 100%}}
 }
+
+.spriteFriend{display:block;pointer-events:none;image-rendering:pixelated;aspect-ratio:1;width:100%;background-image:var(--sheet);background-size:3200% var(--height);background-position:0 var(--idle);background-repeat:no-repeat}
+.touchPet .spriteFriend{position:absolute;width:min(148px,128%);bottom:-3%;left:50%;transform:translateX(-50%)}
+.touchPet .spriteFriend:after{content:"";position:absolute;bottom:4%;left:25%;width:50%;height:7%;background:#0e2c393b;border-radius:50%;z-index:-1}
+.mixArt.spriteFriend{aspect-ratio:1}
+@media(prefers-reduced-motion:no-preference){
+ .spriteFriend{animation:friendAction var(--pace) steps(32,jump-none) infinite}
+ .spriteFriend.delighted{background-position-y:var(--joy);animation:friendParty 1.85s steps(32,jump-none) 1}
+ @keyframes friendAction{from{background-position-x:0%}to{background-position-x:100%}}
+ @keyframes friendParty{from{background-position-x:0%}to{background-position-x:100%}}
+}
+#album .bondHelp{border-radius:14px;padding:11px 13px;background:#edf1ff;font-size:13px;line-height:1.55;margin:10px 0}
+#album .bondHelp summary{cursor:pointer;font-weight:700;color:#394785}
 .mystArt{position:relative;display:block;width:100%;aspect-ratio:1;overflow:hidden;border-radius:14px;background:radial-gradient(circle at 43% 50%,white 5%,#e8faff 35%,transparent 67%),repeating-conic-gradient(from 12deg at 43% 50%,#6ccadd 0deg 9deg,#a6e6f5 10deg 17deg)}
 .mystArt:after{content:'?';position:absolute;right:3%;top:3%;color:#ffdb50;font:1000 24px/1 system-ui;text-shadow:2px 2px #283e77;-webkit-text-stroke:1px #27366c;transform:rotate(10deg)}
 .mystArt .mixArt{position:absolute;width:80%;left:4%;top:12%;filter:brightness(0);opacity:.94}
@@ -857,8 +870,9 @@ function medal(i){return ['✿','★','☾','◆','♥'][i%5]}
 function bondPanel(c,i){
  const n=c.hearts[i],level=rank(n),on=state.pins?.[i],goals=[0,1,3,6,10];
  const rewards=['Primer encuentro','Saludo feliz','Brújula de misiones','Broche '+medal(i),'Aurora'];
- return '<div class="bonds"><b>Amistad '+level+'/5 · '+n+' ♥</b><progress aria-label="Amistad" value="'+n+'" max="10"></progress>'+
- '<p>'+(level===5?'¡Inseparables! Tu cielo brilla cuando están juntas.':(goals[level]-n)+' ♥ para desbloquear '+rewards[level])+'. Cada misión con este personaje suma un corazón.</p>'+
+ return '<div class="bonds"><b>'+mixShort(c.list[i])+' · Amistad '+level+'/5 · '+n+' ♥</b><progress aria-label="Amistad" value="'+n+'" max="10"></progress>'+
+ '<p>'+(level===5?'¡Inseparables! Tu cielo brilla cuando están juntas.':(goals[level]-n)+' ♥ para desbloquear '+rewards[level])+'.</p>'+ 
+ '<details class="bondHelp"><summary>¿Qué son los puntos de amistad?</summary><p>Un corazón es un punto de amistad. Cada misión nueva suma 1 ♥ al compañero que te acompaña. Cambiar de personaje conserva lo que ganaste con cada uno.</p><p>Si haces dos misiones con Dinolivia y una con Sapedro, tendrán 2 ♥ y 1 ♥. Los 3 ♥ juntos cuentan para descubrir personajes secretos. Los corazones no se gastan.</p><p>Las rondas de flexiones forman una sola misión. Editar un gasto o repetir una marca no suma otro corazón.</p></details>'+
  rewards.map((a,j)=>'<div class="'+(j<level?'earned':'')+'">'+(j<level?'✓ ':'○ ')+a+' <small>'+goals[j]+' ♥</small></div>').join('')+
  (level>=2?'<p>Toca a tu compañero en Inicio para ver su saludo. '+(level>=3?'Usa la brújula para elegir la próxima misión.':'')+'</p>':'')+
  (level>=4?'<button data-pin="'+i+'">'+(on?'Quitar':'Poner')+' broche '+medal(i)+'</button>':'')+'</div>'
@@ -891,9 +905,15 @@ function mystery(m){
 function delfina(){
  return '<span class="delf" aria-hidden="true"></span>'
 }
+function friendSprite(id,small=false){
+ const offset=id-3,sheet=Math.floor(offset/5),row=2*(offset%5),rows=sheet===7?4:10;
+ const pace=[2.9,3.3,3.5,2.8,3.2,3,4.4,2.65,2.8,3.6,3.45,3.1,2.55,3.25,3.7,4,2.9,2.7,3.2,3.35,3.6,3.7,3.3,2.75,3.45,3,2.8,2.85,3.3,2.7,3,3.9,3,3.8,3.25,3.65,3.15][offset];
+ return '<span class="'+(small?'mixArt ':'')+'spriteFriend" aria-hidden="true" style="--sheet:url(./friends'+sheet+'.png);--idle:'+100*row/(rows-1)+'%;--joy:'+100*(row+1)/(rows-1)+'%;--height:'+rows*100+'%;--pace:'+pace+'s"></span>'
+}
 function mixArt(m,locked=false){
  const n=m[0];
  if(n===8&&!locked)return '<span class="mixArt dolphin">'+delfina()+'</span>';
+ if(!locked&&n!==6&&n!==16)return friendSprite(n>=20?n:mixList().findIndex(a=>a[0]===n),true);
  if(n>=20)return '<svg class="mixArt portrait" aria-hidden="true" viewBox="'+(185*(n%4))+' '+(185*Math.floor((n-20)/4))+' 185 185"><image href="./secret.webp" width="740" height="925"/></svg>';
  return '<svg class="mixArt'+(locked?' shadowMix':'')+'" aria-hidden="true" viewBox="'+(170*(n%4))+' '+(154*Math.floor(n/4))+' 170 154"><image href="./miximochis.webp" width="680" height="770"/></svg>'
 }
@@ -905,7 +925,7 @@ function trailLabel(c){
 }
 function albumLink(t){
  const c=mixStats(t);
- return '<button class="albumLink" data-album><span><b>'+c.name+' · Amistad '+rank(c.hearts[c.id])+'/5 · '+c.hearts[c.id]+' ♥</b><small>Mi colección · '+c.count+'/20 clásicos · '+c.secrets+'/20 secretos</small><small>'+trailSecret(c)+'</small><small>'+trailLabel(c)+'</small><progress max="'+(c.next?.[1]||300)+'" value="'+c.points+'"></progress></span>'+(c.next?mystery(c.next):mixArt(c.list[c.id]))+'<strong>›</strong></button>'
+ return '<button class="albumLink" data-album><span><b>'+c.name+' · Amistad '+rank(c.hearts[c.id])+'/5 · '+c.hearts[c.id]+' ♥</b><small>+1 ♥ por misión con este compañero</small><small>Mi colección · '+c.count+'/20 clásicos · '+c.secrets+'/20 secretos</small><small>'+trailSecret(c)+'</small><small>'+trailLabel(c)+'</small><progress max="'+(c.next?.[1]||300)+'" value="'+c.points+'"></progress></span>'+(c.next?mystery(c.next):mixArt(c.list[c.id]))+'<strong>›</strong></button>'
 }
 function mixHistory(s,t,p){
  const c=mixStats(t);
@@ -927,11 +947,11 @@ function drawAlbum(){
   return '<button data-mix="'+i+'" aria-pressed="'+(idx===i)+'">'+(ok?mixArt(a):box(i))+
   '<b>'+(ok?mixShort(a):secret?'Secreto '+(i-19):'¿Quién es? · '+(i+1))+'</b><small>'+(ok?(i===c.id?'♥ ':'')+'Nv. '+rank(c.hearts[i])+' · '+c.hearts[i]+' ♥':secret?a[1]+' ♥':a[1]+(a[1]===1?' huella':' huellas'))+'</small></button>'
  }
- $('mixBody').innerHTML='<div class="mixStats"><b>'+ (c.count+c.secrets)+' de 40</b><span>'+c.total+' ♥ compartidos</span></div>'+
+ $('mixBody').innerHTML='<div class="mixStats"><b>'+ (c.count+c.secrets)+' de 40</b><span>'+c.total+' ♥ en total</span></div>'+
  '<div class="spotlight">'+(owned?mixArt(m):box(idx))+'<div><small>'+(idx===c.id?'TE ACOMPAÑA':owned?'EN TU COLECCIÓN':'POR DESCUBRIR')+'</small><h3>'+(owned?m[2]:'¿Quién es este Miximochi?')+'</h3>'+
  (owned?'<p>'+m[3]+'</p>'+(idx===c.id?'':'<button data-equip="'+idx+'">Elegir a '+mixShort(m)+'</button>'):hidden?'<p>«'+m[3]+'»</p><b>Faltan '+(m[1]-c.total)+' ♥</b>':'<p>Se desbloquea con '+m[1]+(m[1]===1?' huella.':' huellas.')+'</p>')+'</div></div>'+
  (owned?bondPanel(c,idx):'')+
- '<details class="mystery" '+(idx>=20?'open':'')+'><summary>'+trailSecret(c)+'</summary><p>Los corazones de todos tus amigos se suman. Toca una incógnita para leer su pista.</p><div class="mixGrid">'+c.list.slice(20).map((a,i)=>card(a,i+20).replace("data-mix=","data-secret=")).join('')+'</div></details>'+
+ '<details class="mystery" '+(idx>=20?'open':'')+'><summary>'+trailSecret(c)+'</summary><p>El primer encuentro llega con 5 ♥ en total. Después, uno cada 10 ♥ entre todos tus amigos. Toca una incógnita para leer su pista.</p><div class="mixGrid">'+c.list.slice(20).map((a,i)=>card(a,i+20).replace("data-mix=","data-secret=")).join('')+'</div></details>'+
  '<b>Primera colección · '+c.count+'/20</b><progress max="300" value="'+c.points+'"></progress><p>'+c.points+' huellas · '+trailLabel(c)+'. Cada misión suma una huella.</p>'+
  '<div class="mixGrid">'+c.list.slice(0,20).map(card).join('')+'</div>'
 }
@@ -1128,15 +1148,15 @@ function petBurst(root,kind){
  const pet=root.querySelector?.('.touchPet');
  if(!pet?.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const symbols=root.querySelectorAll('.petSpark span');
- const dolphin=pet.querySelector?.('.delf');
- if(dolphin){
-  dolphin.classList.remove('delighted');
-  void dolphin.offsetWidth;
-  dolphin.classList.add('delighted');
-  dolphin.onanimationend=()=>dolphin.classList.remove('delighted')
+ const animated=pet.querySelector?.('.delf,.spriteFriend');
+ if(animated){
+  animated.classList.remove('delighted');
+  void animated.offsetWidth;
+  animated.classList.add('delighted');
+  animated.onanimationend=()=>animated.classList.remove('delighted')
  }
  const jump=kind==='joy'?19:9;
- if(!dolphin)pet.animate([0,1,0,.5,0].map((v,i)=>({transform:'translate(-50%,'+(-jump*v)+'px) rotate('+(i===1?-6:i===3?6:0)+'deg)'})),{duration:690});
+ if(!animated)pet.animate([0,1,0,.5,0].map((v,i)=>({transform:'translate(-50%,'+(-jump*v)+'px) rotate('+(i===1?-6:i===3?6:0)+'deg)'})),{duration:690});
  symbols.forEach((star,i)=>{
   star.textContent=kind==='joy'?'✦':'♥';
   star.animate([{opacity:0,transform:'translate(0,0) scale(.4)'},{opacity:1,offset:.35},{opacity:0,transform:'translate('+((i-3)*33)+'px,'+(-54-Math.abs(i-3)*10)+'px) scale(1.25)'}],{duration:1100,delay:i*45})
@@ -1183,7 +1203,7 @@ function world(p,xp,img,t){
  <span class="flowers">✿　✧　✿</span><span class="flowers right">✿　✿</span>
  <div class="petSpark" aria-hidden="true">${'<span>♥</span>'.repeat(7)}</div>
  <i class="glowBug"></i><i class="glowBug second"></i>
- <button class="touchPet" aria-label="Saludar a ${name}">${c.id<2?'<img alt="" src="'+img+'">':c.id===2?delfina():mixArt(c.list[c.id])}<span class="trinket">${charm(i)}</span>${c.hearts[c.id]>=6&&state.pins?.[c.id]?'<span class="pin">'+medal(c.id)+'</span>':''}</button>
+ <button class="touchPet" aria-label="Saludar a ${name}">${c.id<2?'<img alt="" src="'+img+'">':c.id===2?delfina():friendSprite(c.id)}<span class="trinket">${charm(i)}</span>${c.hearts[c.id]>=6&&state.pins?.[c.id]?'<span class="pin">'+medal(c.id)+'</span>':''}</button>
  <span class="mood">${mood}</span><b class="points">${xp} XP</b></div></div>
  ${p.recover?'<div class="rejoin"><b>Reencuentro · '+(3-p.recover)+' de 3</b><progress aria-label="Misiones de reencuentro" value="'+(3-p.recover)+'" max="3"></progress><small>Cualquier misión cuenta, también en días distintos.</small></div>':''}
  ${albumLink(t)}

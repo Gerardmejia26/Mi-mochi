@@ -412,3 +412,21 @@ assert.equal(sprite.readUInt32BE(20),68*2);
 assert.ok(fs.readFileSync('sw.js','utf8').includes('./delfina.png'));
 assert.ok(run("mixArt(mixList()[2]).includes('delf')&&!mystery(mixList()[2]).includes('delf')"));
 console.log('PASS Delfina sprite, offline asset, album and hidden silhouette')
+for(let pack=0;pack<8;pack++){
+ const name='friends'+pack+'.png',image=fs.readFileSync(name);
+ assert.equal(image.readUInt32BE(16),68*32);
+ assert.equal(image.readUInt32BE(20),136*(pack===7?2:5));
+ assert.ok(fs.readFileSync('sw.js','utf8').includes('./'+name))
+}
+assert.ok(run(`(()=>{
+ state=validateBackup(initial());state.mixPeak=300;state.secretPeak=195;
+ const all=mixStats().list,styles=new Set();
+ for(let id=3;id<40;id++){
+  const markup=friendSprite(id);
+  if(!mixArt(all[id]).includes(markup.slice(13))||!routineWith(id).includes(markup)||mystery(all[id]).includes('spriteFriend'))return false;
+  styles.add(markup.split('--pace')[0])
+ }
+ function routineWith(id){state.buddy=id;return routine()}
+ return styles.size===37&&bondPanel(mixStats(),3).includes('puntos de amistad')
+})()`));
+console.log('PASS 37 unique idle and celebration rows, active pet, album, secrets and friendship guide')
