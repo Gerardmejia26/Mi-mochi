@@ -363,6 +363,18 @@ body>header{padding-inline:10px;gap:7px}
 .mixGrid button[aria-pressed=true]{border-color:#6572c3;box-shadow:0 0 0 2px #6572c3 inset}
 .mixGrid b,.mixGrid small{display:block;margin-top:4px;font-size:13px;overflow-wrap:anywhere}.mixGrid small{font-size:11px;color:#536382}
 @media(max-width:520px){.mixGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#album{padding-inline:12px}.spotlight{padding:12px}.spotlight h3{font-size:19px}.mixGrid b{font-size:12px}.petline strong{font-size:17px}.petline{gap:4px}.petline span{font-size:11px}}
+.mixArt.portrait{border-radius:50%;aspect-ratio:1}
+.egg{display:grid;place-items:center;width:78%;aspect-ratio:4/5;margin:auto;border-radius:55% 55% 50% 50%/65% 65% 38% 38%;font-size:27px;font-weight:800;color:white;background:radial-gradient(circle at 28% 26%,#e9deff,#9989d8 46%,#4b4a94)}
+.spotlight .egg{width:27%}
+.bonds,.mystery,.diary{background:white;padding:14px;border-radius:18px;margin:12px 0;font-size:14px;line-height:1.5}
+.bonds>div{color:#68748b;padding:3px 0}.bonds .earned{color:#206453;font-weight:650}.bonds small{float:right}
+.bonds button,.habitBox button.compass{border-radius:14px;background:#494694;color:white;padding:10px 14px;margin:6px 0}
+.mystery{background:linear-gradient(130deg,#eeeaff,#e0eaff);color:#403a85}
+.mystery summary,.diary summary{cursor:pointer;font-weight:650;padding:7px 0}
+.daylog{border-bottom:1px solid #e3e8ee;padding:4px 0}.daylog summary{font-weight:400}.daylog div{font-size:13px;background:#eef6f3;padding:12px;border-radius:12px;overflow-wrap:anywhere}
+.touchPet .pin{position:absolute;bottom:3px;right:0;border-radius:50%;background:#fff3c5;border:2px solid #dfa742;color:#945420;font-size:19px;width:30px;line-height:26px}
+.vista.aurora:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 15%,#77ffda66,#c6a3ff88,transparent 80%);background-size:200% 100%;mask-image:linear-gradient(black,transparent 80%)}
+@media(prefers-reduced-motion:no-preference){.vista.aurora:after{animation:northern 5s infinite alternate ease-in-out}@keyframes northern{to{background-position:100% 0}}}
 </style></head>
 <body>
 <noscript><div class="noscript"><strong>ATLAS necesita JavaScript.</strong> Esta vista previa no ejecuta el calendario. Abre el enlace web de ATLAS en Safari o Chrome para utilizarlo.</div></noscript>
@@ -494,7 +506,7 @@ try{const raw=localStorage.getItem(KEY);if(raw){state=validateBackup(JSON.parse(
  else {const old=localStorage.getItem('mi-mochi-v1');if(old){state=migrate(JSON.parse(old));localStorage.setItem(KEY,JSON.stringify(state))}}}catch(e){storageOK=false;loadingProblem=true}
 let layer='all',mode='both',domMetric='unlocks',mobileView='today',mobileMonth=(new Date().getFullYear()===2027?new Date().getMonth():0),cam={x:0,y:0,z:1},selected=null,editArea='habits',draftStatus='',dirty=false,drag=null,space=false,touch=new Map(),pinch=null,toastTimer;
 function toast(s,prize=false){$('toast').classList.toggle('prize',prize);$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
-function persist(){state.mixPeak=Math.max(state.mixPeak||0,Math.min(300,tracks(state.daily,todayISO())));if(!loadingProblem)state.updatedAt=new Date().toISOString();if(loadingProblem){toast('No se pudo abrir el historial. No se ha sobrescrito.');return} {try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;queueWrite()}catch(e){storageOK=false;toast('No se pudo guardar en el navegador. Exporta un respaldo ahora.')}$('saved').textContent=storageOK?'Local · guardado':'Sin guardar · respalda'}renderInfo()}
+function persist(){state.secretPeak=Math.max(state.secretPeak||0,Math.min(195,friendship(state.daily,todayISO()).total));state.mixPeak=Math.max(state.mixPeak||0,Math.min(300,tracks(state.daily,todayISO())));if(!loadingProblem)state.updatedAt=new Date().toISOString();if(loadingProblem){toast('No se pudo abrir el historial. No se ha sobrescrito.');return} {try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;queueWrite()}catch(e){storageOK=false;toast('No se pudo guardar en el navegador. Exporta un respaldo ahora.')}$('saved').textContent=storageOK?'Local · guardado':'Sin guardar · respalda'}renderInfo()}
 function download(name,obj){const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function cleanText(x,n=5000){return typeof x==='string'?x.slice(0,n):''}
 function sanitizeMetric(x){return typeof x==='number'&&Number.isFinite(x)&&Math.abs(x)<=1e12?x:null}
@@ -524,14 +536,17 @@ result.charm=Number.isInteger(o.charm)&&o.charm>=0&&o.charm<5?o.charm:0;
  if(Array.isArray(r.plan))v.plan=[...new Set(r.plan.filter(k=>keys.has(k)))];
  if(r.times)v.times=Object.fromEntries(Object.entries(r.times).filter(([k,a])=>keys.has(k)&&goodTime(a)));
  if(Number.isInteger(r.goal)&&r.goal>=2&&r.goal<=keys.size+2)v.goal=r.goal;
+ if(r.bonds)v.bonds=Object.fromEntries(Object.entries(r.bonds).filter(([k,i])=>(keys.has(k)||['move','money'].includes(k))&&Number.isInteger(i)&&i>=-1&&i<40));
  const free=cleanActivity(r.free);if(free)v.free=free;
  const session=readPush(r.push);
  if(session){v.push=session;v[2]=!!session.feel}
  else if(!free&&r.rest===true&&!v[2])v.rest=true;
  if(Number.isSafeInteger(r.budget)&&r.budget>0&&r.budget<1e10)v.budget=r.budget;
  }
+ result.pins=Object.fromEntries(Object.entries(o.pins||{}).filter(([k,v])=>/^(?:[0-9]|[1-3][0-9])$/.test(k)&&typeof v==='boolean'));
+ result.secretPeak=Math.max(Number.isInteger(o.secretPeak)?Math.min(o.secretPeak,195):0,Math.min(195,friendship(result.daily,todayISO()).total));
  result.mixPeak=Math.max(Number.isInteger(o.mixPeak)?Math.min(o.mixPeak,300):0,Math.min(300,tracks(result.daily,todayISO())));
- if(Number.isInteger(o.buddy)&&o.buddy>=0&&o.buddy<20)result.buddy=o.buddy;
+ if(Number.isInteger(o.buddy)&&o.buddy>=0&&o.buddy<40)result.buddy=o.buddy;
  return result}
 function routineRecord(date,a){
  const r=state.daily?.[date];
@@ -759,32 +774,92 @@ function mixList(){
 function tracks(book,t){
  return Object.entries(book).reduce((n,[date,row])=>n+(date<=t?routineCount(row):0),0)
 }
+function secretList(){
+ return [
+ ['Torthugo Conejara','Mis orejas llegan antes que mi caparazón.'],
+ ['Hamilton Zorrincón','Mi cola deja una pincelada naranja.'],
+ ['Conejairo Ranaldo','Salto entre hojas flotantes.'],
+ ['Koana Gansoto','Traigo una pluma del lago.'],
+ ['Micol Hiponce','Mi nariz cabe en la palma de tu mano.'],
+ ['Hipómar Cocodrigo','Doy coletazos en el río.'],
+ ['Rinocésar Conejuárez','Mi cuerno asoma entre dos orejas largas.'],
+ ['Cabalore Focárdenas','Galopo bajo las olas.'],
+ ['Ardilberto Buhendía','Guardo nueces a la luz de la luna.'],
+ ['Pulpaula Perrobles','Dejo ocho huellas en la arena.'],
+ ['Burricio Patiño','Mis orejas sobresalen del estanque.'],
+ ['Anacondrés Abejón','Zumban las flores cuando paso.'],
+ ['Cangrelipe Ardilez','Abro avellanas con pinzas.'],
+ ['Marita Cangurón','Doy saltos por el arrecife.'],
+ ['Armandillo Avestrujillo','Escondo mi cuello en una armadura.'],
+ ['Lorenzo Hormiguera','Veo hormigas desde las ramas.'],
+ ['Camalón Mamutoro','Cambio de color cuando estornudo.'],
+ ['Gorilandrés Lobonilla','Aúllo mientras trepo.'],
+ ['Morsara Araújo','Tejo redes en el hielo.'],
+ ['Pelipe Burrón','En mi pico cabe la merienda de las dos.']
+ ].map(([name,hint],i)=>[20+i,5+10*i,name,hint])
+}
+function missionKeys(r){
+ const meds=Object.keys(r).filter(k=>(slots.includes(+k)||k.startsWith('s_'))&&r[k]===true);
+ if(r[2]||r.free||r.rest)meds.push('move');
+ if(r[3]||r.cost!=null)meds.push('money');
+ return meds
+}
+function friendship(book,t){
+ const hearts=Array(40).fill(0);let total=0;
+ for(const [d,r] of Object.entries(book)){
+  if(d>t||!r.bonds)continue;
+  for(const k of missionKeys(r)){
+   const id=r.bonds[k];if(Number.isInteger(id)&&id>=0&&id<40){hearts[id]++;total++}
+  }
+ }
+ return {hearts,total}
+}
+function rank(n){return [0,1,3,6,10].filter(x=>n>=x).length}
+function owns(c,i){return Number.isInteger(i)&&i>=0&&(i<c.count||i>=20&&i<20+c.secrets)}
 function mixStats(t=todayISO()){
- const list=mixList(),points=tracks(state.daily,t),peak=Math.max(points,state.mixPeak||0);
- const count=list.filter(a=>a[1]<=peak).length;
- const picked=state.buddy??(state.frog?1:0),id=picked<count?picked:0;
- return {list,points,peak,count,id,next:list[count],name:list[id][2].split(' ')[0]}
+ const list=mixList().concat(secretList()),points=tracks(state.daily,t),peak=Math.max(points,state.mixPeak||0);
+ const count=list.slice(0,20).filter(a=>a[1]<=peak).length;
+ const {hearts,total}=friendship(state.daily,t),secrets=list.slice(20).filter(a=>a[1]<=Math.max(total,state.secretPeak||0)).length;
+ const picked=state.buddy??(state.frog?1:0),id=owns({count,secrets},picked)?picked:0;
+ return {list,points,peak,count,id,hearts,total,secrets,next:count<20?list[count]:null,name:mixShort(list[id])}
+}
+function trailSecret(c){
+ const next=c.list[20+c.secrets];
+ if(!next)return '¡Descubriste los 20 secretos!';
+ const left=next[1]-c.total;
+ return '✦ Encuentro '+(c.secrets+1)+'/20 · '+(left===1?'Falta 1 misión':'Faltan '+left+' misiones')
+}
+function medal(i){return ['✿','★','☾','◆','♥'][i%5]}
+function bondPanel(c,i){
+ const n=c.hearts[i],level=rank(n),on=state.pins?.[i],goals=[0,1,3,6,10];
+ const rewards=['Primer encuentro','Saludo feliz','Brújula de misiones','Broche '+medal(i),'Aurora'];
+ return '<div class="bonds"><b>Amistad '+level+'/5 · '+n+' ♥</b><progress aria-label="Amistad" value="'+n+'" max="10"></progress>'+
+ '<p>'+(level===5?'¡Inseparables! Tu cielo brilla cuando están juntas.':(goals[level]-n)+' ♥ para desbloquear '+rewards[level])+'. Cada misión con este personaje suma un corazón.</p>'+
+ rewards.map((a,j)=>'<div class="'+(j<level?'earned':'')+'">'+(j<level?'✓ ':'○ ')+a+' <small>'+goals[j]+' ♥</small></div>').join('')+
+ (level>=2?'<p>Toca a tu compañero en Inicio para ver su saludo. '+(level>=3?'Usa la brújula para elegir la próxima misión.':'')+'</p>':'')+
+ (level>=4?'<button data-pin="'+i+'">'+(on?'Quitar':'Poner')+' broche '+medal(i)+'</button>':'')+'</div>'
 }
 function mixArt(m,locked=false){
  const n=m[0];
+ if(n>=20)return '<svg class="mixArt portrait" aria-hidden="true" viewBox="'+(185*(n%4))+' '+(185*Math.floor((n-20)/4))+' 185 185"><image href="./secret.webp" width="740" height="925"/></svg>';
  return '<svg class="mixArt'+(locked?' shadowMix':'')+'" aria-hidden="true" viewBox="'+(170*(n%4))+' '+(154*Math.floor(n/4))+' 170 154"><image href="./miximochis.webp" width="680" height="770"/></svg>'
 }
 function mixShort(m){return m[2].split(' ')[0]}
 function trailLabel(c){
- if(!c.next)return '¡Colección completa!';
+ if(!c.next)return '¡Primera colección completa!';
  const left=c.next[1]-c.points;
  return left===1?'Una huella para '+mixShort(c.next):left+' huellas para '+mixShort(c.next)
 }
 function albumLink(t){
  const c=mixStats(t);
- return '<button class="albumLink" data-album><span><b>Mi colección · '+c.count+'/20</b><small>'+trailLabel(c)+'</small><progress max="'+(c.next?.[1]||300)+'" value="'+c.points+'"></progress></span>'+mixArt(c.next||c.list[c.id])+'<strong>›</strong></button>'
+ return '<button class="albumLink" data-album><span><b>'+c.name+' · Amistad '+rank(c.hearts[c.id])+'/5 · '+c.hearts[c.id]+' ♥</b><small>Mi colección · '+c.count+'/20 clásicos · '+c.secrets+'/20 secretos</small><small>'+trailSecret(c)+'</small><small>'+trailLabel(c)+'</small><progress max="'+(c.next?.[1]||300)+'" value="'+c.points+'"></progress></span>'+mixArt(c.next||c.list[c.id])+'<strong>›</strong></button>'
 }
 function mixHistory(s,t,p){
  const c=mixStats(t);
  let sum=0,arrived=[];
  for(const date of Object.keys(state.daily).filter(d=>d<=t).sort()){
   const n=routineCount(state.daily[date]);
-  if(date>=s.start&&date<=s.end)for(const m of c.list)if(m[1]>sum&&m[1]<=sum+n)arrived.push(mixShort(m));
+  if(date>=s.start&&date<=s.end)for(const m of c.list.slice(0,20))if(m[1]>sum&&m[1]<=sum+n)arrived.push(mixShort(m));
   sum+=n
  }
  return '<div class="mixHistory">'+albumLink(t)+'<b>+'+s.xp/10+' huellas en este periodo</b><br>'+ (arrived.length?'Metas alcanzadas · '+arrived.join(', ')+'<br>':'')+
@@ -792,17 +867,26 @@ function mixHistory(s,t,p){
 }
 let viewingMix=null;
 function drawAlbum(){
- const c=mixStats(),idx=viewingMix??c.id,m=c.list[idx],owned=idx<c.count;
- $('mixBody').innerHTML='<div class="mixStats"><b>'+c.count+' de 20</b><span>'+c.points+' huellas</span></div><progress max="300" value="'+c.points+'"></progress><p>'+trailLabel(c)+'. Cada misión completada suma una huella. Las huellas no se gastan y conservas a tus amigos.</p>'+
- '<div class="spotlight">'+mixArt(m,!owned)+'<div><small>'+(idx===c.id?'TE ACOMPAÑA':owned?'EN TU COLECCIÓN':'POR DESCUBRIR')+'</small><h3>'+m[2]+'</h3>'+
- (owned?'<p>'+m[3]+'</p>'+(idx===c.id?'':'<button data-equip="'+idx+'">Elegir a '+mixShort(m)+'</button>'):'<p>Se desbloquea con '+m[1]+(m[1]===1?' huella. ':' huellas. ')+(m[1]-c.points===1?'Te falta una':'Te faltan '+(m[1]-c.points))+'.</p>')+'</div></div>'+
- '<div class="mixGrid">'+c.list.map((a,i)=>'<button data-mix="'+i+'" aria-label="'+a[2]+(i<c.count?' disponible':' · '+a[1]+(a[1]===1?' huella':' huellas'))+'" aria-pressed="'+(idx===i)+'">'+mixArt(a,i>=c.count)+'<b>'+mixShort(a)+'</b><small>'+(i===c.id?'♥ En uso':i<c.count?'✓ Disponible':a[1]+(a[1]===1?' huella':' huellas'))+'</small></button>').join('')+'</div>'
+ const c=mixStats(),idx=viewingMix??c.id,m=c.list[idx],owned=owns(c,idx),hidden=idx>=20&&!owned;
+ const box=i=>'<span class="egg" aria-hidden="true">?</span>';
+ function card(a,i){
+  const ok=owns(c,i),secret=i>=20&&!ok;
+  return '<button data-mix="'+i+'" aria-pressed="'+(idx===i)+'">'+(secret?box(i):mixArt(a,!ok))+
+  '<b>'+(secret?'Secreto '+(i-19):mixShort(a))+'</b><small>'+(ok?(i===c.id?'♥ ':'')+'Nv. '+rank(c.hearts[i])+' · '+c.hearts[i]+' ♥':secret?a[1]+' ♥':a[1]+(a[1]===1?' huella':' huellas'))+'</small></button>'
+ }
+ $('mixBody').innerHTML='<div class="mixStats"><b>'+ (c.count+c.secrets)+' de 40</b><span>'+c.total+' ♥ compartidos</span></div>'+
+ '<div class="spotlight">'+(hidden?box(idx):mixArt(m,!owned))+'<div><small>'+(idx===c.id?'TE ACOMPAÑA':owned?'EN TU COLECCIÓN':'POR DESCUBRIR')+'</small><h3>'+(hidden?'Secreto '+(idx-19):m[2])+'</h3>'+
+ (owned?'<p>'+m[3]+'</p>'+(idx===c.id?'':'<button data-equip="'+idx+'">Elegir a '+mixShort(m)+'</button>'):hidden?'<p>«'+m[3]+'»</p><b>Faltan '+(m[1]-c.total)+' ♥</b>':'<p>Se desbloquea con '+m[1]+(m[1]===1?' huella.':' huellas.')+'</p>')+'</div></div>'+
+ (owned?bondPanel(c,idx):'')+
+ '<details class="mystery" '+(idx>=20?'open':'')+'><summary>'+trailSecret(c)+'</summary><p>Los corazones de todos tus amigos se suman. Toca una incógnita para leer su pista.</p><div class="mixGrid">'+c.list.slice(20).map((a,i)=>card(a,i+20).replace("data-mix=","data-secret=")).join('')+'</div></details>'+
+ '<b>Primera colección · '+c.count+'/20</b><progress max="300" value="'+c.points+'"></progress><p>'+c.points+' huellas · '+trailLabel(c)+'. Cada misión suma una huella.</p>'+
+ '<div class="mixGrid">'+c.list.slice(0,20).map(card).join('')+'</div>'
 }
 function openAlbum(idx){
  viewingMix=idx??null;drawAlbum();if(!$('album').open)$('album').showModal();$('album').scrollTop=0
 }
 function chooseMix(idx){
- const c=mixStats();if(!Number.isInteger(idx)||idx<0||idx>=c.count||loadingProblem)return;
+ const c=mixStats();if(!owns(c,idx)||loadingProblem)return;
  state.buddy=idx;state.frog=idx===1;
  persist();renderAll();$('album').close();
  const root=document.querySelector(isMobile()?'#mobileContent':'#quickPanel');
@@ -812,7 +896,12 @@ function chooseMix(idx){
 $('mixExit').onclick=()=>$('album').close();
 $('mixBody').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.mix!==undefined)openAlbum(Number(b.dataset.mix));
+ if(b.dataset.pin!==undefined){
+  const i=Number(b.dataset.pin),c=mixStats();if(!owns(c,i)||c.hearts[i]<6||loadingProblem)return;
+  state.pins??={};state.pins[i]=!state.pins[i];persist();renderAll();return
+ }
+ if(b.dataset.secret!==undefined)openAlbum(Number(b.dataset.secret));
+ else if(b.dataset.mix!==undefined)openAlbum(Number(b.dataset.mix));
  else if(b.dataset.equip!==undefined)chooseMix(Number(b.dataset.equip))
 };
 function entryCount(r){
@@ -871,6 +960,21 @@ function reportDetail(k){
  if(r.cost!=null)bits.push(r.cost===0?'Día sin gastos':money(r.cost));else if(r[3])bits.push('Gastos revisados');
  return '<b>'+chartDate(k)+' · '+routineCount(r)*10+' XP</b><br>'+bits.join('<br>')
 }
+function diary(t){
+ const runs={},c=mixStats(t);
+ for(const k of Object.keys(state.daily).sort())if(k<=t&&routineCount(state.daily[k]))runs[k]=(runs[dayShift(k,-1)]||0)+1;
+ const fmt=new Intl.DateTimeFormat('es-CO',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+ function row(k){
+  const r=state.daily[k]||{},n=routineCount(r),ids=missionKeys(r).map(key=>r.bonds?.[key]).filter(i=>owns(c,i));
+  const label=fmt.format(new Date(k+'T12:00Z'));
+  return '<details class="daylog"><summary><b>'+(k===t?'Hoy · ':k===dayShift(t,-1)?'Ayer · ':'')+label+'</b><br>'+ (n?(n===1?'1 misión':n+' misiones')+' · Racha de '+runs[k]+(runs[k]===1?' día':' días'):r.push?'Rondas en curso':k===t?'Día abierto':'Sin misiones')+'</summary><div>'+reportDetail(k)+
+  (ids.length?'<br>♥ '+[...new Set(ids)].map(i=>mixShort(c.list[i])+' +'+ids.filter(x=>x===i).length).join(' · '):'')+'</div></details>'
+ }
+ const last=Array.from({length:7},(_,i)=>dayShift(t,-i));
+ const past=Object.keys(state.daily).filter(k=>k<last[6]&&entryCount(state.daily[k])).sort().reverse();
+ return '<section class="diary"><h3>Mi diario · últimos 7 días</h3><small>Abre cada día para ver los detalles. Una misión completada mantiene la racha.</small>'+last.map(row).join('')+
+ (past.length?'<details><summary>Registros anteriores ('+past.length+')</summary>'+past.map(row).join('')+'</details>':'')+'</section>'
+}
 function reportMarkup(mode,anchor,t){
  const s=reportData(mode,anchor,t),p=petStats(state.daily,t,state.hard);
  const period=mode==='week'?chartDate(s.start)+' – '+chartDate(s.end)+' '+s.end.slice(0,4):mode==='month'?months[+anchor.slice(5,7)-1]+' '+anchor.slice(0,4):anchor.slice(0,4);
@@ -899,7 +1003,7 @@ function reportMarkup(mode,anchor,t){
  metric('Movimiento',s.work+(s.work===1?' día':' días'),s.minutes+' min libres · '+s.rest+' de descanso')+
  metric('Flexiones',s.reps+' en total','Mejor sesión · '+s.best)+
  metric('Gastos',s.logged?money(s.spent):'Sin datos',s.logged+' días registrados · '+s.zero+' sin gastos'+(budget?'<br>Presupuesto · '+money(budget):''))+'</div>'+
- mixHistory(s,t,p)+'<div class="reportCalendar">'+calendar+'</div>'+
+ mixHistory(s,t,p)+diary(t)+'<div class="reportCalendar">'+calendar+'</div>'+
  '<div class="allTime"><h3>Desde el comienzo</h3>Racha actual · '+p.run+' días<br>Mejor racha · '+p.best+' días<br>Récord de flexiones · '+s.record+' de 100<br>'+p.full+' días completos · '+p.stars+' estrellas · '+p.comebacks+' reencuentros</div>'+
  '<small>La constancia cuenta los días con actividad desde tu primer registro hasta hoy dentro del periodo. Una ronda parcial cuenta como actividad. Los XP se suman al cerrar la misión.</small>'
 }
@@ -1002,7 +1106,7 @@ function world(p,xp,img,t){
  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="keyPet" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 13 -13 1 0"/></filter></svg>
  <div class="petline"><strong>${name}</strong><span>${phase} · Nv. ${1+Math.floor(xp/100)}</span><button data-album>Cambiar</button></div>
  <div class="say" aria-live="polite">${esc(words)}</div>
- <div class="vista"><i class="orb"></i><i class="cloud"></i><svg class="grove" viewBox="0 0 420 150" preserveAspectRatio="none" aria-hidden="true">
+ <div class="vista ${c.hearts[c.id]>=10?'aurora':''}"><i class="orb"></i><i class="cloud"></i><svg class="grove" viewBox="0 0 420 150" preserveAspectRatio="none" aria-hidden="true">
 <defs><path id="fir" d="M0 0L-10 23H-6L-16 41H-10L-21 60H21L10 41H16L6 23H10Z"/></defs>
 <path fill="#8fbcb1" d="M0 24Q60 24 160 88T420 33V150H0"/>
 <path fill="#539681" d="M0 115Q92 51 210 88T420 45V150H0"/>
@@ -1014,10 +1118,11 @@ function world(p,xp,img,t){
  <span class="flowers">✿　✧　✿</span><span class="flowers right">✿　✿</span>
  <div class="petSpark" aria-hidden="true">${'<span>♥</span>'.repeat(7)}</div>
  <i class="glowBug"></i><i class="glowBug second"></i>
- <button class="touchPet" aria-label="Saludar a ${name}">${c.id<2?'<img alt="" src="'+img+'">':mixArt(c.list[c.id])}<span class="trinket">${charm(i)}</span></button>
+ <button class="touchPet" aria-label="Saludar a ${name}">${c.id<2?'<img alt="" src="'+img+'">':mixArt(c.list[c.id])}<span class="trinket">${charm(i)}</span>${c.hearts[c.id]>=6&&state.pins?.[c.id]?'<span class="pin">'+medal(c.id)+'</span>':''}</button>
  <span class="mood">${mood}</span><b class="points">${xp} XP</b></div></div>
  ${p.recover?'<div class="rejoin"><b>Reencuentro · '+(3-p.recover)+' de 3</b><progress aria-label="Misiones de reencuentro" value="'+(3-p.recover)+'" max="3"></progress><small>Cualquier misión cuenta, también en días distintos.</small></div>':''}
  ${albumLink(t)}
+ ${c.hearts[c.id]>=3?'<button class="compass" data-compass>✧ '+c.name+' · ¿Qué sigue?</button>':''}
  <div class="vitals">${meter('Vitalidad',p.life)}${meter('Energía',p.energy)}</div>
  <div class="milestones"><span>Racha <b>${p.run} d</b></span><span>Récord <b>${p.best} d</b></span><span>★ ${p.stars}</span></div>
  <p class="nextPet">${p.recover?'Reencuentro · '+(3-p.recover)+'/3 misiones. Puedes repartirlas en varios días.':p.days>=90?'Etapa Celeste · '+p.days+' días juntas':p.best>=7?'Etapa Celeste · '+p.days+'/90 días activos':'Evolución · '+p.run+'/7 días seguidos'}</p>
@@ -1025,7 +1130,7 @@ function world(p,xp,img,t){
  ${route(p,xp)}
  <details class="closet"><summary>Mis accesorios y logros</summary>
  <div class="charms">${charms.map(([label,cost],j)=>`<button data-charm="${j}" aria-pressed="${j===i}" ${cost>p.stars?'disabled':''}>${charm(j)}${label}<small>${cost>p.stars?cost+' ★':j===i?'En uso':'Usar'}</small></button>`).join('')}</div>
- <p>${next?'Faltan '+(next[1]-p.stars)+' ★ para '+next[0]+'. ':'¡Colección completa! '}Cada día activo suma 1 ★ y completar el día da 2 ★ extra. Las estrellas no se gastan.</p>
+ <p>${next?'Faltan '+(next[1]-p.stars)+' ★ para '+next[0]+'. ':'¡Primera colección completa! '}Cada día activo suma 1 ★ y completar el día da 2 ★ extra. Las estrellas no se gastan.</p>
  <p>${p.full} días completos · ${p.comebacks} reencuentros · ${p.wins} meses dentro del presupuesto.</p>
  <p>Gana 30 ★ cuando cierre un mes con presupuesto y todos los gastos registrados dentro del límite. Los días sin gastos también cuentan.</p>
  <p>Una misión mantiene la racha. Siete días seguidos hacen florecer el jardín. A los 90 días activos aparece el cielo de estrellas. Rango de experiencia · ${rank}. Cada misión da 10 XP. Faltan ${100-xp%100} XP para subir de nivel.</p>
@@ -1041,6 +1146,13 @@ function greet(root){
  if(p.comebacks)lines.unshift('Me acuerdo de cuando volviste. ¡Ese día también fue una victoria!');
  const c=mixStats(t);lines.unshift(c.list[c.id][3],...companionLines(t));
  if(p.recover)lines.unshift('Para volver a empezar basta con un registro. Podemos ir de a poquito.');
+ if(c.hearts[c.id])lines.unshift(['(◕‿◕) ♥','(づ｡◕‿‿◕｡)づ','(✧ᴗ✧)','(◠‿◠)♡'][c.id%4]+' ¡Ya tenemos '+c.hearts[c.id]+' ♥ juntas!');
+ const compass=root.querySelector('[data-compass]');
+ if(compass)compass.onclick=()=>{
+  const row=state.daily[t]||{},keys=missionKeys(row),pending=planned(t,row).find(m=>!row[m.key]);
+  root.querySelector('.say').textContent=pending?'Revisemos tu registro de '+pending.name+' · '+pending.time:!keys.includes('move')?'¿Movimiento o descanso? Registra lo que elegiste hoy.':!keys.includes('money')?'Nos queda revisar los gastos de hoy.':'¡Todo listo! Hoy podemos mirar juntas tu diario.';
+  petBurst(root,'joy')
+ };
  let taps=0;
  b.onclick=()=>{
   root.querySelector('.say').textContent=lines[taps++%lines.length];
@@ -1461,7 +1573,7 @@ function routine(){
 }
 function routineSave(k,cost){
  const d=routineDate(),before=routineCount(state.daily[d]||{}),old=petStats(state.daily,todayISO(),state.hard);
- const prior=mixStats();
+ const prior=mixStats(),previous=missionKeys(state.daily[d]||{});
  if(k==='pet'){openAlbum();return}
  else if(d<=todayISO()){
   if(['cost','budget'].includes(k)&&(!Number.isSafeInteger(cost)||cost<0||cost>=1e10))return;
@@ -1478,6 +1590,12 @@ function routineSave(k,cost){
    const m=catalog().find(m=>m.key===String(k));
    if(m){r.times??={};if(r[k])r.times[k]=m.time;else delete r.times[k]}
    rememberPlan(r,d)
+   for(const key of previous)if(!missionKeys(r).includes(key)){
+    r.bonds??={};r.bonds[key]??=-1
+   }
+   for(const key of missionKeys(r))if(!previous.includes(key)){
+    r.bonds??={};r.bonds[key]??=prior.id
+   }
   }
  }
  persist();renderAll();
@@ -1491,7 +1609,10 @@ function routineSave(k,cost){
   let msg=now.days>=90&&old.days<90?'¡Etapa Celeste!':now.best>=7&&old.best<7?'¡El jardín floreció!':now.comebacks>old.comebacks?'¡Recuperamos la vitalidad!':now.full>old.full?'¡Día completo!':(k==='2'||k==='free')?'¡Qué energía!':k==='rest'?'Descanso merecido':k==='cost'||k==='zero'?'Gastos al día':'¡Una misión más!';
   const unlocked=charms.filter(c=>old.stars<c[1]&&now.stars>=c[1]).map(c=>c[0]);
   const collection=mixStats();
-  if(collection.count>prior.count){
+  const level=rank(collection.hearts[prior.id]);
+  const news=[collection.secrets>prior.secrets?'¡Nuevo encuentro secreto! Abre Mi colección.':'',level>rank(prior.hearts[prior.id])?prior.name+' · Amistad '+level+' · '+['','','Saludo feliz','Brújula','Broche','Aurora'][level]:''].filter(Boolean).join(' · ');
+  if(news){if(bubble)bubble.textContent=news;toast(news+' · +10 XP',true)}
+  else if(collection.count>prior.count){
    const text='¡Llegó '+mixShort(collection.list[collection.count-1])+'! Abre Mi colección para elegirlo.';
    if(bubble)bubble.textContent=text;
    toast(text+' · +10 XP · +1 huella',true)
@@ -1548,7 +1669,7 @@ const stable=x=>x&&typeof x==='object'?(Array.isArray(x)?'['+x.map(stable).join(
 const equal=(a,b)=>stable(a)===stable(b);
 function mergeStates(base,local,remote){
  const b=validateBackup(base||initial()),l=validateBackup(local),r=validateBackup(remote),conflicts=[];
- function mergeValue(b,l,r,key){if(key==='/mixPeak')return Math.max(l||0,r||0);if(equal(l,r))return clone(l);if(equal(l,b))return clone(r);if(equal(r,b))return clone(l);
+ function mergeValue(b,l,r,key){if(key==='/mixPeak'||key==='/secretPeak')return Math.max(l||0,r||0);if(equal(l,r))return clone(l);if(equal(l,b))return clone(r);if(equal(r,b))return clone(l);
   if(key.endsWith('/push')||key.endsWith('/free')){conflicts.push(key);return clone(l)}
   if(l&&r&&typeof l==='object'&&typeof r==='object'&&!Array.isArray(l)&&!Array.isArray(r)&&(b===undefined||b&&typeof b==='object'&&!Array.isArray(b))){let v=Object.create(null);for(let k of new Set([...Object.keys(b||{}),...Object.keys(l),...Object.keys(r)])){const x=mergeValue(b?.[k],l[k],r[k],key+'/'+k);if(x!==undefined)v[k]=x}return v}
   conflicts.push(key);return clone(l);

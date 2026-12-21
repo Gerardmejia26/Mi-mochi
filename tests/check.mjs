@@ -380,3 +380,19 @@ assert.ok(run(`(()=>{
 })()`));
 assert.ok(cache.has(scope+'miximochis.webp')||fs.readFileSync('sw.js','utf8').includes('./miximochis.webp'));
 console.log('PASS 20 Miximochis, past missions, permanent unlock, switching, sync and duplicate protection')
+assert.ok(run(`(()=>{
+ const d='2027-05-01';todayISO=()=>d;quickDate=d;state=validateBackup(initial());viewingMix=null;
+ drawAlbum();if($('mixBody').innerHTML.includes('Torthugo')||$('mixBody').innerHTML.includes('secret.webp'))return false;
+ routineSave('zero');chooseMix(1);routineSave('clear');routineSave('zero');
+ if(mixStats().hearts[0]!==1||mixStats().hearts[1])return false;
+ for(const key of ['0','1','4','rest'])routineSave(key);
+ if(mixStats().secrets!==1||mixStats().hearts[1]!==4)return false;
+ chooseMix(20);routineSave('5');state=validateBackup(JSON.parse(JSON.stringify(state)));
+ if(mixStats().id!==20||mixStats().hearts[20]!==1)return false;
+ for(let j=1;j<=3;j++)state.daily[dayShift(d,-j)]={0:true,rest:true,cost:0,bonds:{0:20,move:20,money:20}};
+ state.pins[20]=true;state=mergeStates(initial(),state,initial()).state;
+ if(!routine().includes('aurora')||!routine().includes('class="pin"')||!routine().includes('data-compass'))return false;
+ const log=diary(d);
+ return log.includes('Racha de 4 días')&&log.includes('Ayer')&&log.includes('Torthugo +3')&&log.includes('Día sin gastos')&&log.includes('Descanso previsto')
+})()`));
+console.log('PASS mystery, attribution, undo, per-buddy unlocks, gear, sync and streak diary')
