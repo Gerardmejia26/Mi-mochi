@@ -375,19 +375,16 @@ body>header{padding-inline:10px;gap:7px}
 .touchPet .pin{position:absolute;bottom:3px;right:0;border-radius:50%;background:#fff3c5;border:2px solid #dfa742;color:#945420;font-size:19px;width:30px;line-height:26px}
 .vista.aurora:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 15%,#77ffda66,#c6a3ff88,transparent 80%);background-size:200% 100%;mask-image:linear-gradient(black,transparent 80%)}
 @media(prefers-reduced-motion:no-preference){.vista.aurora:after{animation:northern 5s infinite alternate ease-in-out}@keyframes northern{to{background-position:100% 0}}}
-.touchPet .delf{position:absolute;bottom:0;left:-9%;width:118%;overflow:visible;pointer-events:none}
-.delf .swim,.delf .fluke,.delf .nod,.delf .wave,.delf .blink,.delf .pool,.delf .bubbles{transform-origin:32px 59px}
-.delf .fluke{transform-origin:49px 47px}.delf .nod{transform-origin:29px 39px}.delf .wave{transform-origin:30px 45px}.delf .blink{transform-origin:26px 23px}
+
+.delf{display:block;width:100%;aspect-ratio:1;pointer-events:none;background:url("./delfina.png") 0 0/3600% 200% no-repeat;image-rendering:pixelated}
+.touchPet .delf{position:absolute;bottom:-3%;left:50%;transform:translateX(-50%);width:136px}
+.mixArt.dolphin{aspect-ratio:1}
+@media(max-width:520px){.touchPet .delf{width:108px}}
 @media(prefers-reduced-motion:no-preference){
-.delf .swim{animation:swim 2.8s steps(12) infinite}.delf .fluke{animation:fluke 1.4s steps(7) infinite alternate}.delf .nod{animation:nod 2.8s steps(9) infinite}.delf .wave{animation:wave 2.8s steps(10) infinite}
-.delf .blink{animation:blinkD 4.7s steps(2) infinite}.delf .pool{animation:pool 2.8s infinite}.delf .bubbles{animation:bubbles 2.8s infinite}
-@keyframes swim{0%,44%,100%{transform:translateY(0)}49%,75%{transform:scale(1.04,.91)}60%{transform:translateY(-8px) rotate(-4deg)}86%{transform:translateY(-2px)}}
-@keyframes pool{60%{transform:scaleX(.65);opacity:.12}}
-@keyframes fluke{from{transform:rotate(-17deg)}to{transform:rotate(16deg)}}
-@keyframes nod{25%{transform:rotate(-6deg)}50%{transform:rotate(4deg)}64%{transform:rotate(9deg)}}
-@keyframes wave{42%,82%{transform:rotate(0)}58%,73%{transform:rotate(-62deg)}66%{transform:rotate(-32deg)}}
-@keyframes blinkD{0%,37%,42%,90%,95%,100%{transform:scaleY(1)}39%,93%{transform:scaleY(.2)}}
-@keyframes bubbles{0%,48%{opacity:0;transform:translate(0,7px)}62%{opacity:1}94%,100%{transform:translate(-4px,-11px);opacity:0}}
+ .delf{animation:delfIdle 3s steps(36,jump-none) infinite}
+ .delf.delighted{animation:delfParty 1.65s steps(36,jump-none) 1}
+ @keyframes delfIdle{from{background-position:0 0}to{background-position:100% 0}}
+ @keyframes delfParty{from{background-position:0 100%}to{background-position:100% 100%}}
 }
 .mystArt{position:relative;display:block;width:100%;aspect-ratio:1;overflow:hidden;border-radius:14px;background:radial-gradient(circle at 43% 50%,white 5%,#e8faff 35%,transparent 67%),repeating-conic-gradient(from 12deg at 43% 50%,#6ccadd 0deg 9deg,#a6e6f5 10deg 17deg)}
 .mystArt:after{content:'?';position:absolute;right:3%;top:3%;color:#ffdb50;font:1000 24px/1 system-ui;text-shadow:2px 2px #283e77;-webkit-text-stroke:1px #27366c;transform:rotate(10deg)}
@@ -892,30 +889,11 @@ function mystery(m){
  return '<span class="mystArt" aria-hidden="true">'+(m[0]<20?mixArt(m,true):'<svg class="mixArt" viewBox="0 0 185 185"><path d="'+paths[m[0]-20]+'Z"/></svg>')+'</span>'
 }
 function delfina(){
- return `<svg class="delf" viewBox="0 0 64 68" aria-hidden="true" shape-rendering="crispEdges">
- <ellipse class="pool" cx="32" cy="63" rx="22" ry="3" fill="#143454" opacity=".24"/>
- <g class="swim" stroke="#131427" stroke-width="2" stroke-linejoin="round" fill="#72d7ff">
- <path d="M23 44L14 52H7V50H4V55L9 59H17L26 55Z" fill="#419ded"/>
- <g class="fluke"><path d="M44 51L48 44V39L43 35V30H48L51 32V26H54V23H57L60 27V35L56 39V49L51 54Z"/>
- <path fill="#cbfaff" stroke="none" d="M53 33V27H55V25H57V32Z"/></g>
- <path d="M22 34H36L43 39H47V36L51 41V48L48 54L42 59H25L19 55L16 50V42Z"/>
- <path stroke="none" fill="#3495e8" d="M18 46L23 50H43L50 45V49L43 56H25L20 53Z"/>
- <path fill="#f5ffff" stroke="none" d="M20 38H31V43L27 46V53H31V57H24L19 52V43Z"/>
- <g class="wave"><path d="M30 43L34 45L38 52L44 56H49L50 59L46 62H38L32 59L28 54L27 48" />
- <path stroke="none" fill="#c8f4ff" d="M30 47H33V51H35V54H32V52H30Z"/></g>
- <g class="nod">
- <path fill="#fff" d="M11 31H8V28H6V24H4V17H6V15H11V17H17V15H21V13H27V11H38V13H43V15H46V18H49V23H51V31H49V35H46V38H42V40H36V42H24V40H18V38H14V35H11Z"/>
- <path stroke="none" fill="#c6edff" d="M14 34H19V36H35V34H41V31H45V27H47V22H49V30H47V34H44V37H40V39H35V40H25V38H19V37H15Z"/>
- <path stroke="none" fill="#ffb8c4" d="M10 24H15V27H10ZM35 26H41V30H35Z"/>
- <g class="blink" fill="#141126" stroke="none"><path d="M17 20H20V25H17ZM31 20H34V25H31Z"/><path fill="#fff" d="M17 20H18V22H17ZM31 20H32V22H31Z"/></g>
- <path class="smile" fill="#241429" stroke="none" d="M20 27H24V28H27V27H30V30H28V33H26V34H23V33H22V30H20Z"/>
- <path stroke="none" fill="#ff818c" d="M23 31H27V33H23Z"/>
- </g></g>
- <g class="bubbles" fill="none" stroke="#d0fbff"><circle cx="8" cy="15" r="2"/><circle cx="14" cy="9" r="1"/></g>
- </svg>`
+ return '<span class="delf" aria-hidden="true"></span>'
 }
 function mixArt(m,locked=false){
  const n=m[0];
+ if(n===8&&!locked)return '<span class="mixArt dolphin">'+delfina()+'</span>';
  if(n>=20)return '<svg class="mixArt portrait" aria-hidden="true" viewBox="'+(185*(n%4))+' '+(185*Math.floor((n-20)/4))+' 185 185"><image href="./secret.webp" width="740" height="925"/></svg>';
  return '<svg class="mixArt'+(locked?' shadowMix':'')+'" aria-hidden="true" viewBox="'+(170*(n%4))+' '+(154*Math.floor(n/4))+' 170 154"><image href="./miximochis.webp" width="680" height="770"/></svg>'
 }
@@ -1150,8 +1128,15 @@ function petBurst(root,kind){
  const pet=root.querySelector?.('.touchPet');
  if(!pet?.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const symbols=root.querySelectorAll('.petSpark span');
+ const dolphin=pet.querySelector?.('.delf');
+ if(dolphin){
+  dolphin.classList.remove('delighted');
+  void dolphin.offsetWidth;
+  dolphin.classList.add('delighted');
+  dolphin.onanimationend=()=>dolphin.classList.remove('delighted')
+ }
  const jump=kind==='joy'?19:9;
- pet.animate([0,1,0,.5,0].map((v,i)=>({transform:'translate(-50%,'+(-jump*v)+'px) rotate('+(i===1?-6:i===3?6:0)+'deg)'})),{duration:690});
+ if(!dolphin)pet.animate([0,1,0,.5,0].map((v,i)=>({transform:'translate(-50%,'+(-jump*v)+'px) rotate('+(i===1?-6:i===3?6:0)+'deg)'})),{duration:690});
  symbols.forEach((star,i)=>{
   star.textContent=kind==='joy'?'✦':'♥';
   star.animate([{opacity:0,transform:'translate(0,0) scale(.4)'},{opacity:1,offset:.35},{opacity:0,transform:'translate('+((i-3)*33)+'px,'+(-54-Math.abs(i-3)*10)+'px) scale(1.25)'}],{duration:1100,delay:i*45})

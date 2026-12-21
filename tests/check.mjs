@@ -406,3 +406,9 @@ assert.ok(run(`(()=>{
  finally{localStorage.getItem=get;persist()}
 })()`));
 console.log('PASS verified save, missing readback, silhouettes and Delfina')
+const sprite=fs.readFileSync('delfina.png');
+assert.equal(sprite.readUInt32BE(16),68*36);
+assert.equal(sprite.readUInt32BE(20),68*2);
+assert.ok(fs.readFileSync('sw.js','utf8').includes('./delfina.png'));
+assert.ok(run("mixArt(mixList()[2]).includes('delf')&&!mystery(mixList()[2]).includes('delf')"));
+console.log('PASS Delfina sprite, offline asset, album and hidden silhouette')
