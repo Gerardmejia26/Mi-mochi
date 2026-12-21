@@ -149,6 +149,7 @@ const mobile=simulation(),desktop=simulation();
 await mobile("pair('a'.repeat(32))");
 mobile("routineSave('cost',4700);routineSave('1')");
 await mobile("syncNow()");
+assert.match(await mobile('checkCopies()'),/La nube coincide/);
 await desktop("pair('b'.repeat(32))");
 assert.equal(desktop('state.daily[routineDate()].cost'),4700);
 available=false;
@@ -396,3 +397,12 @@ assert.ok(run(`(()=>{
  return log.includes('Racha de 4 días')&&log.includes('Ayer')&&log.includes('Torthugo +3')&&log.includes('Día sin gastos')&&log.includes('Descanso previsto')
 })()`));
 console.log('PASS mystery, attribution, undo, per-buddy unlocks, gear, sync and streak diary')
+assert.ok(run(`(()=>{
+ state=validateBackup(initial());routineSave('zero');chooseMix(2);
+ if(!verifyProgress().includes('local comprobada')||!routine().includes('class="delf"'))return false;
+ drawAlbum();if($('mixBody').innerHTML.includes('Hamilton')||!$('mixBody').innerHTML.includes('mystArt'))return false;
+ const get=localStorage.getItem;
+ try{localStorage.getItem=()=>null;persist();return !storageOK&&!verifyProgress().includes('local comprobada')}
+ finally{localStorage.getItem=get;persist()}
+})()`));
+console.log('PASS verified save, missing readback, silhouettes and Delfina')

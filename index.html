@@ -375,10 +375,32 @@ body>header{padding-inline:10px;gap:7px}
 .touchPet .pin{position:absolute;bottom:3px;right:0;border-radius:50%;background:#fff3c5;border:2px solid #dfa742;color:#945420;font-size:19px;width:30px;line-height:26px}
 .vista.aurora:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 15%,#77ffda66,#c6a3ff88,transparent 80%);background-size:200% 100%;mask-image:linear-gradient(black,transparent 80%)}
 @media(prefers-reduced-motion:no-preference){.vista.aurora:after{animation:northern 5s infinite alternate ease-in-out}@keyframes northern{to{background-position:100% 0}}}
+.touchPet .delf{position:absolute;bottom:0;left:-9%;width:118%;overflow:visible;pointer-events:none}
+.delf .swim,.delf .fluke,.delf .nod,.delf .wave,.delf .blink,.delf .pool,.delf .bubbles{transform-origin:32px 59px}
+.delf .fluke{transform-origin:49px 47px}.delf .nod{transform-origin:29px 39px}.delf .wave{transform-origin:30px 45px}.delf .blink{transform-origin:26px 23px}
+@media(prefers-reduced-motion:no-preference){
+.delf .swim{animation:swim 2.8s steps(12) infinite}.delf .fluke{animation:fluke 1.4s steps(7) infinite alternate}.delf .nod{animation:nod 2.8s steps(9) infinite}.delf .wave{animation:wave 2.8s steps(10) infinite}
+.delf .blink{animation:blinkD 4.7s steps(2) infinite}.delf .pool{animation:pool 2.8s infinite}.delf .bubbles{animation:bubbles 2.8s infinite}
+@keyframes swim{0%,44%,100%{transform:translateY(0)}49%,75%{transform:scale(1.04,.91)}60%{transform:translateY(-8px) rotate(-4deg)}86%{transform:translateY(-2px)}}
+@keyframes pool{60%{transform:scaleX(.65);opacity:.12}}
+@keyframes fluke{from{transform:rotate(-17deg)}to{transform:rotate(16deg)}}
+@keyframes nod{25%{transform:rotate(-6deg)}50%{transform:rotate(4deg)}64%{transform:rotate(9deg)}}
+@keyframes wave{42%,82%{transform:rotate(0)}58%,73%{transform:rotate(-62deg)}66%{transform:rotate(-32deg)}}
+@keyframes blinkD{0%,37%,42%,90%,95%,100%{transform:scaleY(1)}39%,93%{transform:scaleY(.2)}}
+@keyframes bubbles{0%,48%{opacity:0;transform:translate(0,7px)}62%{opacity:1}94%,100%{transform:translate(-4px,-11px);opacity:0}}
+}
+.mystArt{position:relative;display:block;width:100%;aspect-ratio:1;overflow:hidden;border-radius:14px;background:radial-gradient(circle at 43% 50%,white 5%,#e8faff 35%,transparent 67%),repeating-conic-gradient(from 12deg at 43% 50%,#6ccadd 0deg 9deg,#a6e6f5 10deg 17deg)}
+.mystArt:after{content:'?';position:absolute;right:3%;top:3%;color:#ffdb50;font:1000 24px/1 system-ui;text-shadow:2px 2px #283e77;-webkit-text-stroke:1px #27366c;transform:rotate(10deg)}
+.mystArt .mixArt{position:absolute;width:80%;left:4%;top:12%;filter:brightness(0);opacity:.94}
+.spotlight .mystArt{width:32%;flex:none}.spotlight .mystArt .mixArt{width:80%}
+.albumLink .mystArt{width:58px;flex:none}.albumLink .mystArt:after{font-size:17px}
+.habitBox .savedHere{line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+#report .diary button{background:#e7f2ed;padding:8px 12px;margin:3px 0;white-space:normal}
+#report .diary [data-verify]{background:#134e42;color:white}
 </style></head>
 <body>
 <noscript><div class="noscript"><strong>ATLAS necesita JavaScript.</strong> Esta vista previa no ejecuta el calendario. Abre el enlace web de ATLAS en Safari o Chrome para utilizarlo.</div></noscript>
-<header><button class="ghost mobile-toggle" id="menu">☰</button><div class="brand"><img class="brand-mark" src="./mochi-180.png" alt=""><div><div class="brand-name">Mochi</div><div class="brand-sub">ATLAS</div></div></div><div class="sep"></div><div class="header-year">2027 <span style="font-weight:400;color:#8b9387">/ Mi año</span></div><div class="header-actions"><div class="saved" id="saved">Local · guardado</div><button id="todayTop" class="quick-trigger">Hoy</button><button id="progressBtn" aria-haspopup="dialog">Mi progreso</button><button id="accountBtn">Instalar app</button><button class="backup-top" id="backupTop">Exportar respaldo</button><button id="addPlan" class="primary">＋ Planificar</button></div></header>
+<header><button class="ghost mobile-toggle" id="menu">☰</button><div class="brand"><img class="brand-mark" src="./mochi-180.png" alt=""><div><div class="brand-name">Mochi</div><div class="brand-sub">ATLAS</div></div></div><div class="sep"></div><div class="header-year">2027 <span style="font-weight:400;color:#8b9387">/ Mi año</span></div><div class="header-actions"><div class="saved" id="saved">Solo local</div><button id="todayTop" class="quick-trigger">Hoy</button><button id="progressBtn" aria-haspopup="dialog">Mi progreso</button><button id="accountBtn">Instalar app</button><button class="backup-top" id="backupTop">Exportar respaldo</button><button id="addPlan" class="primary">＋ Planificar</button></div></header>
 <div class="layout">
 <aside class="side" id="sidebar"><div class="side-heading">Áreas de vida</div><div id="layers"></div><hr><div class="side-heading">Tablero</div><button class="ghost small-btn" id="addNote"><span>＋</span> Nota libre</button><button class="ghost small-btn" id="addGoal"><span>◎</span> Objetivo anual</button><button class="ghost small-btn" id="fitAllSide"><span>⌗</span> Ver todo el tablero</button><div class="side-footer"><hr><div class="side-heading">Datos</div><div class="sync-info" id="syncInfo">Solo en este navegador. Exporta tu respaldo antes de cambiar de dispositivo.</div><button class="ghost small-btn" id="importDom"><span>↓</span> Importar DOMINIO</button><button class="ghost small-btn" id="backup">↗ Exportar respaldo</button><button class="ghost small-btn" id="restore">↙ Restaurar respaldo</button><div class="helper" id="dataInfo"></div></div></aside>
 <main class="main"><div class="toolbar"><div class="toolgroup" id="modes"><button data-mode="both" class="active">Todo</button><button data-mode="plan">Planificación</button><button data-mode="log">Registro</button></div><button id="fitYear">Año completo</button><select id="monthJump" aria-label="Acercar al mes"><option value="">Ir al mes</option></select><select id="domMetric" aria-label="Métrica de DOMINIO" hidden><option value="unlocks">Desbloqueos</option><option value="screenMinutes">Pantalla (min)</option><option value="ghostUnlocks">Ghost Unlocks</option><option value="longestOffMinutes">Desconexión máx.</option></select><span class="spacer"></span><button class="icon" id="zoomOut" title="Alejar" aria-label="Alejar">−</button><span class="zoom-label" id="zoomText">100%</span><button class="icon" id="zoomIn" title="Acercar" aria-label="Acercar">＋</button><button class="icon" id="fitAll" title="Ajustar tablero" aria-label="Ajustar tablero">⛶</button></div>
@@ -503,10 +525,15 @@ function migrate(old){
 }
 let state=validateBackup(initial()),storageOK=true,loadingProblem=false;
 try{const raw=localStorage.getItem(KEY);if(raw){state=validateBackup(JSON.parse(raw))}
- else {const old=localStorage.getItem('mi-mochi-v1');if(old){state=migrate(JSON.parse(old));localStorage.setItem(KEY,JSON.stringify(state))}}}catch(e){storageOK=false;loadingProblem=true}
+ else {const old=localStorage.getItem('mi-mochi-v1');if(old){state=migrate(JSON.parse(old));verifiedSave(state)}}}catch(e){storageOK=false;loadingProblem=true}
 let layer='all',mode='both',domMetric='unlocks',mobileView='today',mobileMonth=(new Date().getFullYear()===2027?new Date().getMonth():0),cam={x:0,y:0,z:1},selected=null,editArea='habits',draftStatus='',dirty=false,drag=null,space=false,touch=new Map(),pinch=null,toastTimer;
 function toast(s,prize=false){$('toast').classList.toggle('prize',prize);$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
-function persist(){state.secretPeak=Math.max(state.secretPeak||0,Math.min(195,friendship(state.daily,todayISO()).total));state.mixPeak=Math.max(state.mixPeak||0,Math.min(300,tracks(state.daily,todayISO())));if(!loadingProblem)state.updatedAt=new Date().toISOString();if(loadingProblem){toast('No se pudo abrir el historial. No se ha sobrescrito.');return} {try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;queueWrite()}catch(e){storageOK=false;toast('No se pudo guardar en el navegador. Exporta un respaldo ahora.')}$('saved').textContent=storageOK?'Local · guardado':'Sin guardar · respalda'}renderInfo()}
+function verifiedSave(snapshot){
+ const raw=JSON.stringify(snapshot);
+ localStorage.setItem(KEY,raw);
+ if(localStorage.getItem(KEY)!==raw)throw Error('No se pudo confirmar el guardado.');
+}
+function persist(){state.secretPeak=Math.max(state.secretPeak||0,Math.min(195,friendship(state.daily,todayISO()).total));state.mixPeak=Math.max(state.mixPeak||0,Math.min(300,tracks(state.daily,todayISO())));if(!loadingProblem)state.updatedAt=new Date().toISOString();if(loadingProblem){toast('No se pudo abrir el historial. No se ha sobrescrito.');return} {try{verifiedSave(state);storageOK=true;queueWrite()}catch(e){storageOK=false;toast('No se pudo guardar en el navegador. Exporta un respaldo ahora.')}$('saved').textContent=storageOK?(deviceKey?'Pendiente de sincronizar':'Local · comprobado'):'Sin guardar · respalda'}renderInfo()}
 function download(name,obj){const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function cleanText(x,n=5000){return typeof x==='string'?x.slice(0,n):''}
 function sanitizeMetric(x){return typeof x==='number'&&Number.isFinite(x)&&Math.abs(x)<=1e12?x:null}
@@ -839,6 +866,54 @@ function bondPanel(c,i){
  (level>=2?'<p>Toca a tu compañero en Inicio para ver su saludo. '+(level>=3?'Usa la brújula para elegir la próxima misión.':'')+'</p>':'')+
  (level>=4?'<button data-pin="'+i+'">'+(on?'Quitar':'Poner')+' broche '+medal(i)+'</button>':'')+'</div>'
 }
+function mystery(m){
+ const paths=[
+ 'M50 90Q40 60 78 45Q62 -2 106 5Q86 19 92 40Q110 2 134 19Q138 26 107 48Q145 83 105 100Q96 121 114 130Q136 161 98 155L73 141Q53 173 23 163Q8 152 28 131Q5 105 50 90',
+ 'M40 58Q25 21 69 22Q86 3 121 26Q159 14 151 63Q147 93 117 92Q147 117 177 87Q179 146 115 150Q116 179 81 175L62 159Q23 168 23 135Q-4 121 18 86Q-1 48 40 58',
+ 'M37 98Q5 93 11 55Q30 40 49 42Q66 2 93 24Q120 6 130 34Q167 87 111 95Q160 95 154 136Q144 185 96 164Q48 185 26 157Q5 123 37 98',
+ 'M43 93Q20 70 54 44Q80 -9 129 28Q151 68 168 69Q172 91 116 94Q149 111 122 142L148 156Q108 182 95 160Q29 182 18 151Q1 121 43 93',
+ 'M43 84Q14 31 55 22Q67 9 82 26Q127 1 151 63Q170 82 111 115Q117 148 102 172L83 166L64 175L47 166L27 172Q-1 164 17 138Q9 106 43 84',
+ 'M69 90Q39 58 91 30Q126 2 154 24Q199 74 146 99Q151 165 106 168Q42 186 12 86Q35 110 69 90',
+ 'M47 98Q-1 81 27 39L12 13L48 34Q56 3 85 25Q120 17 131 56Q187 43 171 98Q154 122 135 113Q150 156 110 175Q79 161 57 173Q5 167 18 121Z',
+ 'M46 98Q-8 82 21 33Q45 7 103 30Q136 -6 122 36Q159 75 104 101Q123 144 152 109Q135 86 161 82Q189 104 171 126Q154 180 80 168Q22 175 46 98',
+ 'M48 94Q15 73 50 45L50 16L76 26Q121 4 129 54Q144 87 111 100L168 130L126 141Q110 183 58 167L48 134L7 136Z',
+ 'M32 87Q7 31 60 36Q90 0 125 39Q165 58 141 104Q159 82 175 119Q184 172 110 166Q90 178 55 167Q-1 142 13 112Z',
+ 'M60 62Q-16 -8 55 25L79 50Q130 -15 153 14L111 65Q161 102 117 137Q156 176 89 170Q27 176 15 117Q26 84 60 62',
+ 'M59 103Q11 96 23 59Q2 31 32 39Q71 5 116 41L147 20L140 59Q176 110 111 118Q154 180 81 169L19 166Q5 148 53 137Q101 135 59 103',
+ 'M55 100Q1 75 39 45L27 13L53 33L85 9L86 34Q154 28 142 90Q126 111 101 115Q140 181 92 173Q48 166 32 137Q-8 115 19 82Z',
+ 'M60 90Q41 61 8 11Q33 6 66 42Q110 -5 129 6L91 47Q150 46 145 105L179 76Q190 150 116 151L41 177L59 143L8 137Z',
+ 'M54 99L43 63Q-11 48 40 24Q79 -7 103 29L100 97Q151 85 168 163L135 172L99 164L71 174L39 154L13 166Q3 127 54 99',
+ 'M85 100Q20 71 46 39Q34 13 66 23Q114 4 138 36Q162 67 133 96L180 153L120 144L92 175L61 136L19 151Z',
+ 'M38 95Q-7 63 27 36Q41 6 73 23Q121 0 128 40Q153 77 108 93Q178 92 175 148Q156 183 123 153L104 172L86 154L53 170Q20 114 38 95',
+ 'M47 89L39 13L80 36L117 9L124 42L165 74L118 99Q166 179 101 167L78 153L60 170L19 167Q-1 115 47 89',
+ 'M41 92Q11 54 49 36Q90 -8 127 39Q171 75 128 113L158 165L111 141L94 177L61 143L15 163Q-2 116 41 92',
+ 'M53 93Q47 5 94 14Q116 18 120 39L175 70Q163 111 124 118L101 168L83 145L65 171L46 149L23 165Q5 129 22 100Z'
+ ];
+ return '<span class="mystArt" aria-hidden="true">'+(m[0]<20?mixArt(m,true):'<svg class="mixArt" viewBox="0 0 185 185"><path d="'+paths[m[0]-20]+'Z"/></svg>')+'</span>'
+}
+function delfina(){
+ return `<svg class="delf" viewBox="0 0 64 68" aria-hidden="true" shape-rendering="crispEdges">
+ <ellipse class="pool" cx="32" cy="63" rx="22" ry="3" fill="#143454" opacity=".24"/>
+ <g class="swim" stroke="#131427" stroke-width="2" stroke-linejoin="round" fill="#72d7ff">
+ <path d="M23 44L14 52H7V50H4V55L9 59H17L26 55Z" fill="#419ded"/>
+ <g class="fluke"><path d="M44 51L48 44V39L43 35V30H48L51 32V26H54V23H57L60 27V35L56 39V49L51 54Z"/>
+ <path fill="#cbfaff" stroke="none" d="M53 33V27H55V25H57V32Z"/></g>
+ <path d="M22 34H36L43 39H47V36L51 41V48L48 54L42 59H25L19 55L16 50V42Z"/>
+ <path stroke="none" fill="#3495e8" d="M18 46L23 50H43L50 45V49L43 56H25L20 53Z"/>
+ <path fill="#f5ffff" stroke="none" d="M20 38H31V43L27 46V53H31V57H24L19 52V43Z"/>
+ <g class="wave"><path d="M30 43L34 45L38 52L44 56H49L50 59L46 62H38L32 59L28 54L27 48" />
+ <path stroke="none" fill="#c8f4ff" d="M30 47H33V51H35V54H32V52H30Z"/></g>
+ <g class="nod">
+ <path fill="#fff" d="M11 31H8V28H6V24H4V17H6V15H11V17H17V15H21V13H27V11H38V13H43V15H46V18H49V23H51V31H49V35H46V38H42V40H36V42H24V40H18V38H14V35H11Z"/>
+ <path stroke="none" fill="#c6edff" d="M14 34H19V36H35V34H41V31H45V27H47V22H49V30H47V34H44V37H40V39H35V40H25V38H19V37H15Z"/>
+ <path stroke="none" fill="#ffb8c4" d="M10 24H15V27H10ZM35 26H41V30H35Z"/>
+ <g class="blink" fill="#141126" stroke="none"><path d="M17 20H20V25H17ZM31 20H34V25H31Z"/><path fill="#fff" d="M17 20H18V22H17ZM31 20H32V22H31Z"/></g>
+ <path class="smile" fill="#241429" stroke="none" d="M20 27H24V28H27V27H30V30H28V33H26V34H23V33H22V30H20Z"/>
+ <path stroke="none" fill="#ff818c" d="M23 31H27V33H23Z"/>
+ </g></g>
+ <g class="bubbles" fill="none" stroke="#d0fbff"><circle cx="8" cy="15" r="2"/><circle cx="14" cy="9" r="1"/></g>
+ </svg>`
+}
 function mixArt(m,locked=false){
  const n=m[0];
  if(n>=20)return '<svg class="mixArt portrait" aria-hidden="true" viewBox="'+(185*(n%4))+' '+(185*Math.floor((n-20)/4))+' 185 185"><image href="./secret.webp" width="740" height="925"/></svg>';
@@ -848,11 +923,11 @@ function mixShort(m){return m[2].split(' ')[0]}
 function trailLabel(c){
  if(!c.next)return '¡Primera colección completa!';
  const left=c.next[1]-c.points;
- return left===1?'Una huella para '+mixShort(c.next):left+' huellas para '+mixShort(c.next)
+ return left===1?'Una huella para descubrir quién es':left+' huellas para el próximo encuentro clásico'
 }
 function albumLink(t){
  const c=mixStats(t);
- return '<button class="albumLink" data-album><span><b>'+c.name+' · Amistad '+rank(c.hearts[c.id])+'/5 · '+c.hearts[c.id]+' ♥</b><small>Mi colección · '+c.count+'/20 clásicos · '+c.secrets+'/20 secretos</small><small>'+trailSecret(c)+'</small><small>'+trailLabel(c)+'</small><progress max="'+(c.next?.[1]||300)+'" value="'+c.points+'"></progress></span>'+mixArt(c.next||c.list[c.id])+'<strong>›</strong></button>'
+ return '<button class="albumLink" data-album><span><b>'+c.name+' · Amistad '+rank(c.hearts[c.id])+'/5 · '+c.hearts[c.id]+' ♥</b><small>Mi colección · '+c.count+'/20 clásicos · '+c.secrets+'/20 secretos</small><small>'+trailSecret(c)+'</small><small>'+trailLabel(c)+'</small><progress max="'+(c.next?.[1]||300)+'" value="'+c.points+'"></progress></span>'+(c.next?mystery(c.next):mixArt(c.list[c.id]))+'<strong>›</strong></button>'
 }
 function mixHistory(s,t,p){
  const c=mixStats(t);
@@ -868,14 +943,14 @@ function mixHistory(s,t,p){
 let viewingMix=null;
 function drawAlbum(){
  const c=mixStats(),idx=viewingMix??c.id,m=c.list[idx],owned=owns(c,idx),hidden=idx>=20&&!owned;
- const box=i=>'<span class="egg" aria-hidden="true">?</span>';
+ const box=i=>mystery(c.list[i]);
  function card(a,i){
   const ok=owns(c,i),secret=i>=20&&!ok;
-  return '<button data-mix="'+i+'" aria-pressed="'+(idx===i)+'">'+(secret?box(i):mixArt(a,!ok))+
-  '<b>'+(secret?'Secreto '+(i-19):mixShort(a))+'</b><small>'+(ok?(i===c.id?'♥ ':'')+'Nv. '+rank(c.hearts[i])+' · '+c.hearts[i]+' ♥':secret?a[1]+' ♥':a[1]+(a[1]===1?' huella':' huellas'))+'</small></button>'
+  return '<button data-mix="'+i+'" aria-pressed="'+(idx===i)+'">'+(ok?mixArt(a):box(i))+
+  '<b>'+(ok?mixShort(a):secret?'Secreto '+(i-19):'¿Quién es? · '+(i+1))+'</b><small>'+(ok?(i===c.id?'♥ ':'')+'Nv. '+rank(c.hearts[i])+' · '+c.hearts[i]+' ♥':secret?a[1]+' ♥':a[1]+(a[1]===1?' huella':' huellas'))+'</small></button>'
  }
  $('mixBody').innerHTML='<div class="mixStats"><b>'+ (c.count+c.secrets)+' de 40</b><span>'+c.total+' ♥ compartidos</span></div>'+
- '<div class="spotlight">'+(hidden?box(idx):mixArt(m,!owned))+'<div><small>'+(idx===c.id?'TE ACOMPAÑA':owned?'EN TU COLECCIÓN':'POR DESCUBRIR')+'</small><h3>'+(hidden?'Secreto '+(idx-19):m[2])+'</h3>'+
+ '<div class="spotlight">'+(owned?mixArt(m):box(idx))+'<div><small>'+(idx===c.id?'TE ACOMPAÑA':owned?'EN TU COLECCIÓN':'POR DESCUBRIR')+'</small><h3>'+(owned?m[2]:'¿Quién es este Miximochi?')+'</h3>'+
  (owned?'<p>'+m[3]+'</p>'+(idx===c.id?'':'<button data-equip="'+idx+'">Elegir a '+mixShort(m)+'</button>'):hidden?'<p>«'+m[3]+'»</p><b>Faltan '+(m[1]-c.total)+' ♥</b>':'<p>Se desbloquea con '+m[1]+(m[1]===1?' huella.':' huellas.')+'</p>')+'</div></div>'+
  (owned?bondPanel(c,idx):'')+
  '<details class="mystery" '+(idx>=20?'open':'')+'><summary>'+trailSecret(c)+'</summary><p>Los corazones de todos tus amigos se suman. Toca una incógnita para leer su pista.</p><div class="mixGrid">'+c.list.slice(20).map((a,i)=>card(a,i+20).replace("data-mix=","data-secret=")).join('')+'</div></details>'+
@@ -1003,7 +1078,7 @@ function reportMarkup(mode,anchor,t){
  metric('Movimiento',s.work+(s.work===1?' día':' días'),s.minutes+' min libres · '+s.rest+' de descanso')+
  metric('Flexiones',s.reps+' en total','Mejor sesión · '+s.best)+
  metric('Gastos',s.logged?money(s.spent):'Sin datos',s.logged+' días registrados · '+s.zero+' sin gastos'+(budget?'<br>Presupuesto · '+money(budget):''))+'</div>'+
- mixHistory(s,t,p)+diary(t)+'<div class="reportCalendar">'+calendar+'</div>'+
+ '<section class="diary"><h3>Mis datos</h3><p data-current>'+esc(statusText())+'</p><button data-verify>Comprobar guardado</button> <button data-backup>Exportar respaldo</button><p role="status" id="saveProof"></p></section>'+mixHistory(s,t,p)+diary(t)+'<div class="reportCalendar">'+calendar+'</div>'+
  '<div class="allTime"><h3>Desde el comienzo</h3>Racha actual · '+p.run+' días<br>Mejor racha · '+p.best+' días<br>Récord de flexiones · '+s.record+' de 100<br>'+p.full+' días completos · '+p.stars+' estrellas · '+p.comebacks+' reencuentros</div>'+
  '<small>La constancia cuenta los días con actividad desde tu primer registro hasta hoy dentro del periodo. Una ronda parcial cuenta como actividad. Los XP se suman al cerrar la misión.</small>'
 }
@@ -1018,6 +1093,11 @@ $('progressBtn').onclick=()=>{
 $('reportExit').onclick=()=>$('report').close();
 $('reportBody').onclick=e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.hasAttribute('data-backup')){download('Mochi_respaldo.json',state);return}
+ if(b.hasAttribute('data-verify')){
+  $('saveProof').textContent='Comprobando…';
+  checkCopies().then(message=>{if($('saveProof'))$('saveProof').textContent=message});return
+ }
  if(b.hasAttribute("data-album")){openAlbum();return}
  const {period,shift,read,monthview}=b.dataset;
  if(read){
@@ -1118,7 +1198,7 @@ function world(p,xp,img,t){
  <span class="flowers">✿　✧　✿</span><span class="flowers right">✿　✿</span>
  <div class="petSpark" aria-hidden="true">${'<span>♥</span>'.repeat(7)}</div>
  <i class="glowBug"></i><i class="glowBug second"></i>
- <button class="touchPet" aria-label="Saludar a ${name}">${c.id<2?'<img alt="" src="'+img+'">':mixArt(c.list[c.id])}<span class="trinket">${charm(i)}</span>${c.hearts[c.id]>=6&&state.pins?.[c.id]?'<span class="pin">'+medal(c.id)+'</span>':''}</button>
+ <button class="touchPet" aria-label="Saludar a ${name}">${c.id<2?'<img alt="" src="'+img+'">':c.id===2?delfina():mixArt(c.list[c.id])}<span class="trinket">${charm(i)}</span>${c.hearts[c.id]>=6&&state.pins?.[c.id]?'<span class="pin">'+medal(c.id)+'</span>':''}</button>
  <span class="mood">${mood}</span><b class="points">${xp} XP</b></div></div>
  ${p.recover?'<div class="rejoin"><b>Reencuentro · '+(3-p.recover)+' de 3</b><progress aria-label="Misiones de reencuentro" value="'+(3-p.recover)+'" max="3"></progress><small>Cualquier misión cuenta, también en días distintos.</small></div>':''}
  ${albumLink(t)}
@@ -1690,10 +1770,36 @@ try{
 }catch{}
 const standalone=()=>navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
 const applePhone=()=>/iPhone|iPod|iPad/.test(navigator.userAgent||'')||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+function stampLabel(value){
+ const stamp=Date.parse(value);
+ return Number.isFinite(stamp)?new Date(stamp).toLocaleString('es-CO',{timeZone:'America/Bogota',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''
+}
+function verifyProgress(){
+ if(!storageOK||loadingProblem)return 'No se pudo confirmar. Exporta un respaldo ahora.';
+ try{
+  const raw=localStorage.getItem(KEY);
+  if(!raw)return state.updatedAt?'Falta la copia local. Exporta un respaldo.':'Aún no hay registros guardados.';
+  const saved=validateBackup(JSON.parse(raw));
+  if(!equal(saved,validateBackup(state)))return 'La copia local es diferente. Exporta tu respaldo antes de cerrar.';
+  const days=Object.values(saved.daily).filter(entryCount).length;
+  return '✓ Copia local comprobada · '+days+(days===1?' día':' días')+' · '+tracks(saved.daily,todayISO())+' misiones. '+(deviceKey?'':'Sin nube vinculada. Guarda un respaldo antes de cambiar de dispositivo.')
+ }catch{return 'No se pudo leer la copia. Exporta un respaldo.'}
+}
+async function checkCopies(){
+ const key=deviceKey;
+ if(!key)return verifyProgress();
+ try{
+  const remote=await service('read',{rev:-1});
+  if(key!==deviceKey)return 'Cambió la vinculación. Vuelve a comprobar.';
+  const data=validateBackup(remote.data);
+  const same=equal({...data,updatedAt:null},{...validateBackup(state),updatedAt:null});
+  return verifyProgress()+(same?' ✓ La nube coincide · versión '+remote.rev:' La nube aún es diferente. Revisa la sincronización en Mis datos.')
+ }catch{return verifyProgress()+' No pudimos comprobar la nube.'}
+}
 function statusText(){
  if(!storageOK||loadingProblem)return 'No se ha guardado. Exporta una copia.';
- if(deviceKey)return cloudMsg||'Comprobando sincronización…';
- return state.updatedAt?'✓ Guardado en este dispositivo':'Guardado automático en este dispositivo'
+ if(deviceKey)return cloudMsg==='✓ Sincronizado'?cloudMsg+' · nube y dispositivo · versión '+rev:cloudMsg||'Comprobando sincronización…';
+ return state.updatedAt?'✓ Guardado local · '+stampLabel(state.updatedAt)+' · Sin nube':'Solo en este dispositivo · Sin nube'
 }
 function showSync(msg){
  cloudMsg=msg;
@@ -1735,7 +1841,8 @@ async function syncNow(){
    }
    if(!equal(next,state)){
     backupBeforeMerge();
-    localStorage.setItem(KEY,JSON.stringify(next));state=next;renderAll()
+    try{verifiedSave(next)}catch{storageOK=false;throw Error('Error al guardar. Exporta una copia.')}
+    state=next;renderAll()
    }
    saveBase(other,remote.rev)
   }else if(remote.rev!==rev)rev=remote.rev;
@@ -1806,7 +1913,7 @@ function appPanel(){
   if(busy||!base||!equal({...state,updatedAt:null},{...base,updatedAt:null}))throw Error('Primero sincroniza los cambios.');
   if(!confirm('Se detendrán los avisos y la sincronización aquí. Conservaremos los registros locales. Si es tu único dispositivo, vincula otro primero.'))return;
   await service('disconnect');localStorage.removeItem(LINK_KEY);localStorage.removeItem(BASE_KEY);deviceKey='';rev=-1;base=null;
-  showSync('Local · guardado');appPanel()
+  showSync('Solo en este dispositivo');appPanel()
  });
 }
 async function notifications(on){
@@ -1832,7 +1939,7 @@ setInterval(()=>{if(document.visibilityState==='visible')syncNow()},30000);
 initMobile();renderAll();if(!isMobile())requestAnimationFrame(()=>fit(true));if(loadingProblem){$('saved').textContent='Respaldo necesario';toast('No se pudo leer el almacenamiento anterior. Restaura un respaldo antes de registrar datos.')}$('accountBtn').textContent=standalone()?'Mi app':'Instalar app';$('accountBtn').onclick=appPanel;syncNow();
 if(!isMobile())$('todayTop').click();
 if('serviceWorker' in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>toast('Sin conexión aún no disponible'));
-window.addEventListener('storage',e=>{if(e.key===LINK_KEY&&e.newValue!==deviceKey){deviceKey='';base=null;rev=-1;showSync('Vuelve a abrir Mochi para actualizar la vinculación')}if(e.key===KEY && e.newValue && !dirty){try{state=validateBackup(JSON.parse(e.newValue));renderAll()}catch{}}});
+window.addEventListener('storage',e=>{if(e.key===LINK_KEY&&e.newValue!==deviceKey){deviceKey='';base=null;rev=-1;showSync('Vuelve a abrir Mochi para actualizar la vinculación')}if(e.key===KEY && e.newValue && !dirty){try{state=validateBackup(JSON.parse(e.newValue));storageOK=true;queueWrite();renderAll()}catch{}}});
 
 </script>
 </body></html>
