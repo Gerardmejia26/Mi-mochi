@@ -459,3 +459,38 @@ assert.ok(run(`(()=>{
  return !!castTalent(0)&&!castTalent(1)&&talents(mixStats()).earned.length===1
 })()`));
 console.log('PASS level 3 activation, rendered result, ready to switch and backup restoration')
+assert.ok(run(`(()=>{
+ const d='2027-01-01',d2='2027-01-02',d3='2027-01-03';
+ todayISO=()=>'2026-12-26';state=validateBackup(initial());layer='all';mode='both';mobileMonth=0;
+ state.events=[{id:'a',area:'habits',title:'Leer 30 minutos',start:d,end:'2027-01-22'}, {id:'b',area:'training',title:'Caminar',start:d,end:d},{id:'c',area:'habits',title:'Viaje',start:'2027-01-31',end:'2027-02-02'}];
+ state=validateBackup(state);setMobileView('month');openDay(d);
+ if(!$('planArea').innerHTML.includes('aria-checked="false"')||!$('manualActions').hidden)return false;
+ if(!togglePlan('a',d)||togglePlan('a','2027-02-01')||togglePlan('x',d))return false;
+ renderAll();
+ if(mobileDateModel(d).status!=='taskSome'||mobileDateModel(d2).status!=='taskOpen'||!$('mobileContent').innerHTML.includes('1/22')||!$('calStats').innerHTML.includes('1/26'))return false;
+ if(!togglePlan('b',d)||mobileDateModel(d).status!=='taskFull')return false;
+ const old=validateBackup(state);togglePlan('a',d2);const local=validateBackup(state);
+ state=validateBackup(old);togglePlan('a',d3);const merged=mergeStates(old,local,state);
+ if(merged.conflicts.length||taskTotals(merged.state.events,d,'2027-01-31').ratio!=='4/24')return false;
+ state=validateBackup(merged.state);layer='training';renderAll();
+ if(taskTotals(dateEvents(d),d).ratio!=='2/2'||mobileDateModel(d).tasks.ratio!=='1/1')return false;
+ layer='all';setMobileView('year');
+ if(!$('mobileContent').innerHTML.includes('4/24')||!$('mobileContent').innerHTML.includes('0/2'))return false;
+ openEvent(state.events[0]);$('mTitle').value='Leer';$('mArea').value='habits';$('mStart').value=d;$('mEnd').value='2027-01-22';$('mBody').value='';
+ $('modalForm').onsubmit({preventDefault(){}});
+ if(state.events[0].title!=='Leer'||!state.events[0].checks[d])return false;
+ togglePlan('a',d);state=validateBackup(JSON.parse(localStorage.getItem(KEY)));
+ return !state.events[0].checks[d]&&state.events[0].checks[d2]&&state.events[1].checks[d]&&!state.daily[d]&&!state.logs[d]
+})()`));
+console.log('PASS Atlas daily checks, edit, undo, area filters, month/year totals, merge and persistence')
+assert.ok(run(`(()=>{
+ const d='2027-01-01';todayISO=()=>d;
+ if(!diary(d).includes('✓ Caminar')||!diary(d).includes('○ Leer')||!allDates().includes(d))return false;
+ if(totalArea('training','done')!==1||totalArea('habits','done')!==2)return false;
+ const item=state.events[0];item.title='<b>X</b>';
+ const custom={dataset:{plancheck:item.id,when:d}};
+ const host={querySelectorAll:sel=>sel==='[data-plancheck]'?[custom]:[]};
+ bindPlans(host);custom.onclick();
+ return item.checks[d]&&reportDetail(d).includes('✓ &lt;b&gt;X&lt;/b&gt;')&&taskTotals(state.events,d).ratio==='2/2'&&totalArea('habits','done')===3
+})()`));
+console.log('PASS check button, per-area goals, diary and safe titles')

@@ -426,6 +426,49 @@ body>header{padding-inline:10px;gap:7px}
  @keyframes spellRise{from{transform:translateY(65px) scale(.4);opacity:0}30%{opacity:1}to{transform:translate(var(--drift),-75px) rotate(30deg);opacity:0}}
  @keyframes gardenFloat{to{transform:translate(7px,-10px) rotate(12deg)}}
 }
+#planArea h3{margin:0 0 6px;font-size:20px;letter-spacing:-.6px}
+#planArea p,.optionalArea summary small,.planTrack small,.planSummary small{font-size:13px;color:#586d65;line-height:1.45;margin:5px 0 14px}
+.taskList{margin:10px 0 15px}
+.planSummary,.planTrack{background:white;border:1px solid #dbe4dc;border-radius:16px;padding:14px;margin:10px 0;color:#183f34}
+.planSummary>div,.planTrack>div,.taskCount{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.planTrack strong{overflow-wrap:anywhere}.planTrack b{white-space:nowrap}
+.planTrack small{display:block;margin:4px 0}
+.planSummary progress,.planTrack progress,.taskList progress{display:block;width:100%;height:10px;accent-color:#09715d;margin:7px 0 10px}
+.planTrack button,.planLine button.editPlan{padding:9px 12px;color:#31534b;background:#f1f5f2;border:0;border-radius:10px;min-height:42px}
+.planTrack button:first-child{background:#105342;color:white}
+.planLine{display:flex;align-items:center;border:1px solid #dce4de;background:white;padding:5px;border-radius:15px;margin:8px 0;gap:5px}
+.planLine.checked{background:#e5f5eb;border-color:#b4deca}
+.planLine button.checkPlan{display:flex;flex:1;min-width:0;align-items:center;gap:11px;min-height:56px;border:none;box-shadow:none;background:transparent;text-align:left;white-space:normal;padding:8px;color:#183f34;line-height:1.4}
+.planLine .checkPlan>span:last-child{min-width:0;overflow-wrap:anywhere}
+.planLine .checkPlan b{font-size:16px;display:block}
+.planLine .checkPlan small{font-size:12px;font-weight:450;color:#48665d;display:block}
+.planLine .taskBox{flex:0 0 25px;height:25px;display:grid;place-items:center;border:2px solid #98ada4;border-radius:8px}
+.planLine.checked .taskBox{border-color:#12614d;background:#12614d;color:white;font-weight:bold}
+.planLine.checked b{text-decoration:line-through;color:#426555}
+#dayPlan{width:100%;min-height:46px;margin:7px 0}
+.optionalArea{border-top:1px solid #e0e7e2;padding:14px 0}
+.optionalArea summary{font-weight:650;cursor:pointer;padding:8px 0}
+.optionalArea summary small{display:block;font-weight:400;margin-bottom:4px}
+.drawer-footer[hidden]{display:none!important}
+.day.taskFull,.mobile-day.taskFull{background:#d9f1e2;border-color:#9dcdb7;color:#0b523e}
+.day.taskSome,.mobile-day.taskSome{background:#fff1cf;border-color:#efd792;color:#744b09}
+.day.taskOpen,.mobile-day.taskOpen{background:#f1effb;border-color:#d9d3ee;color:#554493}
+.mini-day.taskFull{background:#168060!important;border-color:#168060}
+.mini-day.taskSome{background:#f2bd53!important;border-color:#e9af41}
+.mini-day.taskOpen{background:#cec6eb!important;border-color:#c0b6e5}
+.day .taskRatio{font-size:10px;font-weight:750;line-height:12px;text-align:center}
+.mobile-day .taskRatio{font-size:12px;line-height:1.2;font-weight:750;text-align:left}
+.mobile-day .mday-bottom{min-width:0;width:100%}
+.mobile-day .mday-detail{display:block;max-width:100%}
+.mobile-day .mday-top .state-symbol{font-size:12px;color:inherit}
+.mini-title span{white-space:nowrap}
+@media(max-width:400px){.mobile-day .taskRatio{font-size:10px}.mini-title{flex-wrap:wrap;gap:2px}.planSummary small{font-size:11px}}
+.month-label{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}.month-label small{font-size:10px;color:#236651}
+.day[class*="task"] .weekday{font-size:11px;font-weight:bold;color:inherit}
+.day[class*="task"] .mark:empty,.day[class*="task"] .event-strip:empty{display:none}
+.day[class*="task"] .day-mid{gap:1px}
+.planTrack button{font-size:14px}.taskList .planLine button.editPlan{font-size:13px}
+.manualSummary{margin:6px 0 12px}
 </style></head>
 <body>
 <noscript><div class="noscript"><strong>ATLAS necesita JavaScript.</strong> Esta vista previa no ejecuta el calendario. Abre el enlace web de ATLAS en Safari o Chrome para utilizarlo.</div></noscript>
@@ -434,8 +477,8 @@ body>header{padding-inline:10px;gap:7px}
 <aside class="side" id="sidebar"><div class="side-heading">Áreas de vida</div><div id="layers"></div><hr><div class="side-heading">Tablero</div><button class="ghost small-btn" id="addNote"><span>＋</span> Nota libre</button><button class="ghost small-btn" id="addGoal"><span>◎</span> Objetivo anual</button><button class="ghost small-btn" id="fitAllSide"><span>⌗</span> Ver todo el tablero</button><div class="side-footer"><hr><div class="side-heading">Datos</div><div class="sync-info" id="syncInfo">Solo en este navegador. Exporta tu respaldo antes de cambiar de dispositivo.</div><button class="ghost small-btn" id="importDom"><span>↓</span> Importar DOMINIO</button><button class="ghost small-btn" id="backup">↗ Exportar respaldo</button><button class="ghost small-btn" id="restore">↙ Restaurar respaldo</button><div class="helper" id="dataInfo"></div></div></aside>
 <main class="main"><div class="toolbar"><div class="toolgroup" id="modes"><button data-mode="both" class="active">Todo</button><button data-mode="plan">Planificación</button><button data-mode="log">Registro</button></div><button id="fitYear">Año completo</button><select id="monthJump" aria-label="Acercar al mes"><option value="">Ir al mes</option></select><select id="domMetric" aria-label="Métrica de DOMINIO" hidden><option value="unlocks">Desbloqueos</option><option value="screenMinutes">Pantalla (min)</option><option value="ghostUnlocks">Ghost Unlocks</option><option value="longestOffMinutes">Desconexión máx.</option></select><span class="spacer"></span><button class="icon" id="zoomOut" title="Alejar" aria-label="Alejar">−</button><span class="zoom-label" id="zoomText">100%</span><button class="icon" id="zoomIn" title="Acercar" aria-label="Acercar">＋</button><button class="icon" id="fitAll" title="Ajustar tablero" aria-label="Ajustar tablero">⛶</button></div>
 <div class="canvas-tools"><button id="cFit">Año completo</button><button id="cAll">Todo</button><select id="cMonth" aria-label="Acercar al mes"><option value="">Mes</option></select><button id="cMinus" aria-label="Alejar">−</button><span id="cZoom" class="mobile-canvas-label">100%</span><button id="cPlus" aria-label="Acercar">＋</button></div><div class="viewport" id="viewport" tabindex="0" aria-label="Tablero ATLAS: arrastra para mover, utiliza controles para acercar o alejar"><div class="world" id="world">
-<div class="board-calendar" id="calendar"><div class="cal-top"><h1>2027</h1><div class="cal-intro"><h2 id="calTitle">Tu año de un vistazo</h2><p id="calSub">Planifica lo importante. Registra lo que realmente haces.</p></div><div class="cal-stats" id="calStats"></div></div><div class="cal-grid" id="calendarGrid"></div><div class="calendar-legend"><span><i class="square" style="background:#dce9db;border:1px solid #c5d7c5"></i>Cumplido</span><span><i class="square" style="background:#fbefcf;border:1px solid #ead9a5"></i>Parcial</span><span><i class="square" style="background:#f8e5de;border:1px solid #e9c5b8"></i>No cumplido</span><span><i class="square" style="background:#f0f2ed;border:1px solid #e3e5df"></i>Sin registro</span><span class="cal-hint">Barras de color = áreas planificadas / registradas</span></div></div><div id="cards"></div></div><div class="canvas-note">Arrastra el fondo para mover · rueda o pellizca para zoom · clic en un día para editar</div><div class="minimap" id="minimap" title="Ajustar tablero"></div></div><div class="mobile-app" id="mobileApp"><div class="mobile-scroll" id="mobileScroll"><div id="mobileHead"></div><div class="mobile-filters" id="mobileFilters"><select id="mobileLayer" aria-label="Área de vida"></select><select id="mobileMode" aria-label="Tipo de información"><option value="both">Todo</option><option value="plan">Planificación</option><option value="log">Registro</option></select><select id="mobileDM" aria-label="Indicador de DOMINIO" hidden><option value="unlocks">Desbloqueos</option><option value="screenMinutes">Pantalla activa</option><option value="ghostUnlocks">Ghost Unlocks</option><option value="longestOffMinutes">Desconexión máxima</option></select></div><div id="mobileContent"></div></div></div><nav class="mobile-nav" aria-label="Vistas de ATLAS"><button data-mobile="today" class="active"><svg viewBox="0 0 24 24" class="icon-svg"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Hoy</button><button data-mobile="year"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>Año</button><button data-mobile="month"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 18h3"/></svg>Mes</button><button data-mobile="canvas"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8h3M8 8v3M16 16h-3M16 16v-3"/></svg>Tablero</button><button data-mobile="board"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="11" rx="2"/><rect x="14" y="3" width="7" height="6" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="17" width="8" height="4" rx="1.5"/></svg>Objetivos</button></nav></main></div><section id="quickPanel" aria-label="Registro rápido"></section><div class="sync-box" id="syncBox" role="dialog" aria-modal="true" aria-label="Mochi y mis dispositivos"><div class="sync-inner" id="syncInner"></div></div>
-<aside class="drawer" id="drawer" aria-label="Editar día"><div class="drawer-head"><div><small>REGISTRO DIARIO</small><h2 id="dayTitle"></h2><small id="daySubtitle"></small></div><button class="icon" id="closeDrawer" aria-label="Cerrar">×</button></div><div class="drawer-content" id="dayContent"></div><div class="drawer-footer"><button id="deleteLog" class="danger">Quitar registro</button><button class="primary" id="saveDay">Guardar día</button></div></aside>
+<div class="board-calendar" id="calendar"><div class="cal-top"><h1>2027</h1><div class="cal-intro"><h2 id="calTitle">Tu año de un vistazo</h2><p id="calSub">Abre un día para marcar sus tareas.</p></div><div class="cal-stats" id="calStats"></div></div><div class="cal-grid" id="calendarGrid"></div><div class="calendar-legend"><span><i class="square" style="background:#dce9db;border:1px solid #c5d7c5"></i>Cumplido</span><span><i class="square" style="background:#fbefcf;border:1px solid #ead9a5"></i>Parcial</span><span><i class="square" style="background:#f8e5de;border:1px solid #e9c5b8"></i>No cumplido</span><span><i class="square" style="background:#f0f2ed;border:1px solid #e3e5df"></i>Sin registro</span><span class="cal-hint">Tareas　○ Pendiente　◐ Parcial　✓ Hecha</span></div></div><div id="cards"></div></div><div class="canvas-note">Arrastra el fondo para mover · rueda o pellizca para zoom · clic en un día para editar</div><div class="minimap" id="minimap" title="Ajustar tablero"></div></div><div class="mobile-app" id="mobileApp"><div class="mobile-scroll" id="mobileScroll"><div id="mobileHead"></div><div class="mobile-filters" id="mobileFilters"><select id="mobileLayer" aria-label="Área de vida"></select><select id="mobileMode" aria-label="Tipo de información"><option value="both">Todo</option><option value="plan">Planificación</option><option value="log">Registro</option></select><select id="mobileDM" aria-label="Indicador de DOMINIO" hidden><option value="unlocks">Desbloqueos</option><option value="screenMinutes">Pantalla activa</option><option value="ghostUnlocks">Ghost Unlocks</option><option value="longestOffMinutes">Desconexión máxima</option></select></div><div id="mobileContent"></div></div></div><nav class="mobile-nav" aria-label="Vistas de ATLAS"><button data-mobile="today" class="active"><svg viewBox="0 0 24 24" class="icon-svg"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Hoy</button><button data-mobile="year"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>Año</button><button data-mobile="month"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 18h3"/></svg>Mes</button><button data-mobile="canvas"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8h3M8 8v3M16 16h-3M16 16v-3"/></svg>Tablero</button><button data-mobile="board"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="11" rx="2"/><rect x="14" y="3" width="7" height="6" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="17" width="8" height="4" rx="1.5"/></svg>Objetivos</button></nav></main></div><section id="quickPanel" aria-label="Registro rápido"></section><div class="sync-box" id="syncBox" role="dialog" aria-modal="true" aria-label="Mochi y mis dispositivos"><div class="sync-inner" id="syncInner"></div></div>
+<aside class="drawer" id="drawer" aria-label="Editar día"><div class="drawer-head"><div><small>MI DÍA · 2027</small><h2 id="dayTitle"></h2><small id="daySubtitle"></small></div><button class="icon" id="closeDrawer" aria-label="Cerrar">×</button></div><div class="drawer-content" id="dayContent"></div><div class="drawer-footer" id="manualActions" hidden><button id="deleteLog" class="danger">Quitar detalle</button><button class="primary" id="saveDay">Guardar detalle</button></div></aside>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="modal-inner" id="modalContent"></div></div><div class="toast" id="toast" role="status"></div>
 <input type="file" id="backupFile" accept=".json" hidden><input type="file" id="domFile" accept=".json" hidden>
 <dialog id="album" aria-labelledby="mixTitle"><div class="reportHead"><h2 id="mixTitle">Mi colección</h2><button id="mixExit" aria-label="Cerrar colección" autofocus>×</button></div><div id="mixBody"></div></dialog>
@@ -569,7 +612,7 @@ function sanitizeMetric(x){return typeof x==='number'&&Number.isFinite(x)&&Math.
 function validateDaily(row){if(!row||!validDate(row.date))throw Error('Fecha fuera de 2027 o inválida.');let out={date:row.date,coverage:['complete','partial','unknown'].includes(row.coverage)?row.coverage:'unknown',updatedAt:row.updatedAt||null};if(out.updatedAt!==null&&(typeof out.updatedAt!=='string'||!Number.isFinite(Date.parse(out.updatedAt))))throw Error('updatedAt inválido');for(const k of dmKeys){const v=row[k];if(v===null||v===undefined){out[k]=null;continue}if(typeof v!=='number'||!Number.isFinite(v)||v<0||v>(k==='screenMinutes'||k==='longestOffMinutes'?1440:100000)||((k==='unlocks'||k==='ghostUnlocks')&&!Number.isInteger(v)))throw Error('Métrica DOMINIO inválida: '+k);out[k]=v}return out}
 function validateBackup(o){if(!o||o.schema!=='atlas-2027-v1'||!o.logs||typeof o.logs!=='object'||!Array.isArray(o.events)||!Array.isArray(o.cards)||!o.dominio||typeof o.dominio!=='object')throw Error('Formato de respaldo no reconocido');let result={schema:o.schema,logs:{},events:[],dominio:{},cards:[],updatedAt:cleanText(o.updatedAt,80)||null};
 for(const [date,recs] of Object.entries(o.logs)){if(!validDate(date)||!recs||typeof recs!=='object')continue;for(const [a,r] of Object.entries(recs)){if(!area(a)||!r||typeof r!=='object')continue;let rec={status:['done','partial','missed'].includes(r.status)?r.status:'',amount:sanitizeMetric(r.amount),note:cleanText(r.note)};if(a==='dominio'){for(const k of dmKeys){let v=sanitizeMetric(r[k]);rec[k]=v!==null&&v>=0?v:null}}(result.logs[date]??={})[a]=rec}}
-for(const e of o.events){if(e&&area(e.area)&&validDate(e.start)&&validDate(e.end)&&e.start<=e.end&&cleanText(e.title,180))result.events.push({id:cleanText(e.id,100)||id(),area:e.area,title:cleanText(e.title,180),start:e.start,end:e.end,note:cleanText(e.note)})}
+for(const e of o.events){if(e&&area(e.area)&&validDate(e.start)&&validDate(e.end)&&e.start<=e.end&&cleanText(e.title,180))result.events.push({id:cleanText(e.id,100)||id(),area:e.area,title:cleanText(e.title,180),start:e.start,end:e.end,checks:validChecks(e),note:cleanText(e.note)})}
 for(const c of o.cards){if(!c||!area(c.area)||!Number.isFinite(c.x)||!Number.isFinite(c.y))continue;result.cards.push({id:cleanText(c.id,100)||id(),type:c.type==='goal'?'goal':'note',area:c.area,title:cleanText(c.title,180)||'Sin título',body:cleanText(c.body),x:Math.max(-20000,Math.min(20000,c.x)),y:Math.max(-20000,Math.min(20000,c.y)),target:Math.max(1,sanitizeMetric(c.target)||1),basis:c.basis==='amount'?'amount':'done'})}
 for(const [date,row] of Object.entries(o.dominio)){if(!validDate(date))continue;result.dominio[date]=validateDaily({...row,date})}
 result.charm=Number.isInteger(o.charm)&&o.charm>=0&&o.charm<5?o.charm:0;
@@ -618,28 +661,100 @@ function routineRecord(date,a){
 function rec(date,a){return state.logs[date]?.[a]||routineRecord(date,a)}
 function money(n){return '$'+n.toLocaleString('es-CO')+' COP'}
 function dm(date){return state.dominio[date]||rec(date,'dominio')}
-function recorded(date,a){return !!rec(date,a)||(a==='dominio'&&!!state.dominio[date])}
+function validChecks(e,start=e?.start,end=e?.end){
+ return Object.fromEntries(Object.entries(e?.checks||{}).filter(([d,v])=>validDate(d)&&d>=start&&d<=end&&v===true))
+}
+function taskTotals(es,start,end=start){
+ let total=0,done=0;
+ for(const e of es){
+  const from=e.start>start?e.start:start,to=e.end<end?e.end:end;
+  if(from>to)continue;
+  if(from===to){total++;if(e.checks?.[from])done++;continue}
+  total+=1+(Date.parse(to)-Date.parse(from))/86400000;
+  done+=Object.keys(e.checks||{}).filter(d=>d>=from&&d<=to&&e.checks[d]).length
+ }
+ return {total,done,ratio:done+'/'+total,pct:total?Math.round(done*100/total):0,kind:!total?'':done===total?'taskFull':done?'taskSome':'taskOpen'}
+}
+function taskMark(p){return p.kind==='taskFull'?'✓':p.done?'◐':'○'}
+function taskLabel(p){return p.total?p.done+' de '+p.total+(p.total===1?' tarea hecha':' tareas hechas'):''}
+function planOverview(plans,start,end){
+ const p=taskTotals(plans,start,end);
+ if(!p.total)return '';
+ return '<section class="planSummary"><div><b>'+taskLabel(p)+'</b><strong>'+p.pct+'%</strong></div><progress max="'+p.total+'" value="'+p.done+'" aria-label="Avance de tareas"></progress><small>○ Pendiente　◐ Parcial　✓ Hecho</small></section>'
+}
+function taskList(d,es,drawer=false){
+ const p=taskTotals(es,d);
+ return '<div class="taskList">'+(p.total?'<div class="taskCount"><b>'+taskLabel(p)+'</b><strong>'+p.pct+'%</strong></div><progress aria-label="Tareas del día" value="'+p.done+'" max="'+p.total+'"></progress>':'')+
+ es.map(e=>{
+  const checked=!!e.checks?.[d],range=taskTotals([e],e.start,e.end);
+  return '<div class="planLine '+(checked?'checked':'')+'"><button type="button" class="checkPlan" role="checkbox" aria-checked="'+checked+'" data-plancheck="'+esc(e.id)+'" data-when="'+d+'"><span class="taskBox" aria-hidden="true">'+(checked?'✓':'')+'</span><span><b>'+esc(e.title)+'</b><small>'+esc(area(e.area).name)+(range.total>1?' · '+range.ratio+' días':'')+'</small>'+(drawer&&e.note?'<small>'+esc(e.note)+'</small>':'')+'</span></button><button type="button" class="editPlan" data-qplan="'+esc(e.id)+'" aria-label="Editar '+esc(e.title)+'">Editar</button></div>'
+ }).join('')+(drawer?'<button type="button" id="dayPlan" class="primary">＋ Añadir tarea</button>':'')+'</div>'
+}
+function togglePlan(key,d){
+ const e=state.events.find(x=>x.id===key);
+ if(!e||!validDate(d)||d<e.start||d>e.end||loadingProblem)return false;
+ e.checks??={};const prior=!!e.checks[d];
+ if(prior)delete e.checks[d];else e.checks[d]=true;
+ persist();
+ if(!storageOK){if(prior)e.checks[d]=true;else delete e.checks[d];return false}
+ return true
+}
+function bindPlans(root){
+ root.querySelectorAll('[data-plancheck]').forEach(b=>b.onclick=()=>{
+  const {plancheck,when}=b.dataset;
+  if(!togglePlan(plancheck,when))return toast('No se pudo guardar la tarea. Revisa el almacenamiento.');
+  renderAll();
+  const scope=selected?$('planArea'):root;
+  const fresh=Array.from(scope.querySelectorAll('[data-plancheck]')).find(x=>x.dataset.plancheck===plancheck&&x.dataset.when===when);
+  fresh?.focus?.({preventScroll:true});
+  toast(state.events.find(e=>e.id===plancheck).checks[when]?'✓ Hecha · guardada':'Pendiente · guardada')
+ });
+ root.querySelectorAll('[data-qplan]').forEach(b=>b.onclick=()=>openEvent(state.events.find(e=>e.id===b.dataset.qplan)))
+}
+function refreshPlans(){
+ if(!selected)return;
+ const es=dateEvents(selected),host=$('planArea');
+ if(!host)return;
+ const list=layer==='all'?es:es.filter(e=>e.area===layer);
+ host.innerHTML='<h3>Tareas del día</h3><p>'+(list.length?'Toca una tarea para marcarla o desmarcarla. Se guarda al instante.':'Añade una tarea para este día o elige un intervalo para repetirla.')+'</p>'+
+ taskList(selected,list,true)+(selected>todayISO()&&list.length?'<p>Fecha futura. Marca solo lo que ya hiciste por adelantado.</p>':'')+
+ (list.length<es.length?'<p>Hay otras tareas en “Todas las áreas”.</p>':'');
+ bindPlans(host);$('dayPlan').onclick=()=>openEvent(null,selected)
+}
+function planRow(e,start,end){
+ const p=taskTotals([e],start,end),from=e.start<start?start:e.start,to=e.end>end?end:e.end;
+ let first=from;
+ while(first<=to&&e.checks?.[first])first=dayShift(first,1);
+ const next=first>to?from:first;
+ return '<div class="planTrack"><div><strong>'+esc(e.title)+'</strong><b>'+p.ratio+' · '+p.pct+'%</b></div><small>'+esc(area(e.area).name)+' · '+chartDate(from)+(from===to?'':' – '+chartDate(to))+'</small><progress aria-label="Avance mensual" value="'+p.done+'" max="'+p.total+'"></progress><div><button data-planopen="'+next+'">'+(first>to?'✓ Revisar':'Abrir '+chartDate(next))+'</button><button data-mevent="'+esc(e.id)+'">Editar plan</button></div></div>'
+}
+function checkedDates(){return state.events.flatMap(e=>Object.keys(e.checks||{}).filter(d=>e.checks[d]))}
+function recorded(date,a){return state.events.some(e=>e.area===a&&e.checks?.[date])||!!rec(date,a)||(a==='dominio'&&!!state.dominio[date])}
 function dateEvents(date){return state.events.filter(e=>e.start<=date&&e.end>=date)}
-function allDates(){return Object.keys(state.logs).concat(Object.keys(state.dominio),Object.keys(state.daily||{}).filter(d=>['habits','training','finance'].some(a=>routineRecord(d,a)))).filter((d,i,a)=>a.indexOf(d)===i)}
-function totalArea(a,basis){let v=0;for(const d of allDates()){let r=rec(d,a);if(basis==='done'){if(r?.status==='done')v++}else{let x=a==='dominio'?dm(d)?.unlocks:r?.amount;if(Number.isFinite(x))v+=x}}return v}
+function allDates(){return [...new Set(Object.keys(state.logs).concat(checkedDates(),Object.keys(state.dominio),Object.keys(state.daily||{}).filter(d=>['habits','training','finance'].some(a=>routineRecord(d,a)))))]}
+function totalArea(a,basis){let v=0;for(const d of allDates()){let r=rec(d,a);if(basis==='done'){const tasks=taskTotals(dateEvents(d).filter(e=>e.area===a),d);if(r?.status==='done'||(!r?.status&&tasks.kind==='taskFull'))v++}else{let x=a==='dominio'?dm(d)?.unlocks:r?.amount;if(Number.isFinite(x))v+=x}}return v}
 function renderLayers(){let all=allDates().length;$('layers').innerHTML=[{id:'all',name:'Todas las áreas',color:'#445746',icon:'▦'},...areas].map(a=>{let count=a.id==='all'?all:allDates().filter(d=>recorded(d,a.id)).length;return '<button class="layer '+(layer===a.id?'active':'')+'" data-layer="'+a.id+'"><span class="dot" style="background:'+a.color+'"></span><span class="layer-label">'+a.name+'</span>'+(count?'<span class="count">'+count+'</span>':'')+'</button>'}).join('');document.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>{layer=b.dataset.layer;renderAll();$('sidebar').classList.remove('open')})}
 function renderInfo(){const n=Object.keys(state.dominio).length;$('dataInfo').textContent=n?'DOMINIO importado · '+n+' días.':'DOMINIO aún no conectado. Importación JSON disponible.'}
 function renderCalendar(){
 $('domMetric').hidden=layer!=='dominio';$('domMetric').value=domMetric;const a=area(layer);$('calTitle').textContent=a?a.name:'Tu año de un vistazo';$('calSub').textContent=a?(a.id==='dominio'?'Métricas diarias · * cobertura parcial o desconocida':a.metric+' · seguimiento diario'):'Planifica lo importante. Registra lo que realmente haces.';
-const ds=allDates().filter(d=>layer==='all'||recorded(d,layer)), ev=state.events.filter(e=>layer==='all'||e.area===layer);
+const ds=allDates().filter(d=>validDate(d)&&(layer==='all'||recorded(d,layer))), ev=state.events.filter(e=>layer==='all'||e.area===layer);
 const domValues=ds.map(d=>dm(d)?.[domMetric]).filter(Number.isFinite), domTotal=domValues.length?(domMetric==='longestOffMinutes'?Math.max(...domValues):domValues.reduce((x,y)=>x+y,0)):null;let stats=layer==='all'?[['Días registrados',ds.length],['Planes',ev.length],['Objetivos',state.cards.filter(c=>c.type==='goal').length]]:layer==='dominio'?[['Días con datos',ds.filter(d=>dm(d)&&dmKeys.some(k=>Number.isFinite(dm(d)[k]))).length],[domMetric==='longestOffMinutes'?'Mayor intervalo':dmLabels[domMetric],domMetric.endsWith('Minutes')?fmtMin(domTotal):num(domTotal)],['Días importados',Object.keys(state.dominio).length]]:[['Días registrados',ds.length],['Cumplidos',totalArea(layer,'done')],[a.unit,totalArea(layer,'amount')===0&&!ds.some(d=>Number.isFinite(rec(d,layer)?.amount))?'—':num(totalArea(layer,'amount'))]];
+const yearProgress=taskTotals(ev,'2027-01-01','2027-12-31');
+if(yearProgress.total&&mode!=='log')stats=[['Tareas hechas',yearProgress.ratio],['Avance anual',yearProgress.pct+'%'],['Pendientes',yearProgress.total-yearProgress.done]];
 $('calStats').innerHTML=stats.map(([n,v])=>'<div class="cal-stat"><strong>'+esc(v)+'</strong><small>'+esc(n)+'</small></div>').join('');
 let out='<div></div>'+Array.from({length:31},(_,i)=>'<div class="date-head">'+(i+1)+'</div>').join('');
-for(let m=0;m<12;m++){out+='<button class="month-label '+(m%3===0?'q':'')+'" data-month="'+m+'" title="Acercar '+months[m]+'">'+short[m]+'</button>';
+for(let m=0;m<12;m++){const mp=taskTotals(ev,iso(m,1),iso(m,days[m]));out+='<button class="month-label '+(m%3===0?'q':'')+'" data-month="'+m+'" title="Acercar '+months[m]+'">'+short[m]+(mp.total?'<small>'+mp.ratio+'</small>':'')+'</button>';
 for(let d=1;d<=31;d++){if(d>days[m]){out+='<div class="day invalid"></div>';continue}const date=iso(m,d),w=new Date(2027,m,d).getDay(),rs=areas.filter(a=>(layer==='all'||layer===a.id)&&recorded(date,a.id)),es=dateEvents(date).filter(e=>layer==='all'||e.area===layer);const r=layer==='all'?null:rec(date,layer);let status=mode==='plan'?'':r?.status||'',v='',item=dm(date);
 if(layer==='dominio'&&mode!=='plan'&&item){v=Number.isFinite(item[domMetric])?(domMetric.endsWith('Minutes')?fmtMin(item[domMetric]):num(item[domMetric])):'';if(state.dominio[date]&&state.dominio[date].coverage!=='complete'&&v)v+='*'}else if(r&&Number.isFinite(r.amount)&&mode!=='plan')v=num(r.amount);
-let title=date+' · '+(es.length?es.map(e=>e.title).join(', ')+' · ':'')+(rs.length?rs.map(a=>a.name).join(', '):'Sin registro');out+='<button class="day '+(w===0||w===6?'weekend ':'')+status+(selected===date?' selected':'')+'" data-date="'+date+'" title="'+esc(title)+'" aria-label="'+esc(title)+'"><span class="dtop"><span>'+d+'</span><span class="weekday">'+week[w]+'</span></span><span class="day-mid">'+(v?'<span class="value">'+esc(v)+'</span>':'')+'<span class="event-strip">'+(mode!=='log'?es.slice(0,8).map(e=>'<span style="background:'+area(e.area).color+'"></span>').join(''):'')+'</span><span class="mark">'+(mode!=='plan'?rs.map(a=>'<i title="'+esc(a.name)+'" style="background:'+a.color+'"></i>').join(''):'')+'</span></span></button>'
+const tp=taskTotals(es,date),show=tp.total&&(mode!=='log'||(tp.done&&!v));
+if(show)status=tp.kind;
+let title=date+' · '+(tp.total?taskLabel(tp)+' · ':'')+(es.length?es.map(e=>e.title).join(', ')+' · ':'')+(rs.length?rs.map(a=>a.name).join(', '):tp.total?'':'Sin registro');out+='<button class="day '+(w===0||w===6?'weekend ':'')+status+(selected===date?' selected':'')+'" data-date="'+date+'" title="'+esc(title)+'" aria-label="'+esc(title)+'"><span class="dtop"><span>'+d+'</span><span class="weekday">'+(show?taskMark(tp):week[w])+'</span></span><span class="day-mid">'+(show?'<span class="taskRatio">'+tp.ratio+'</span>':v?'<span class="value">'+esc(v)+'</span>':'')+'<span class="event-strip">'+(mode!=='log'?es.slice(0,8).map(e=>'<span style="background:'+area(e.area).color+'"></span>').join(''):'')+'</span><span class="mark">'+(mode!=='plan'?rs.map(a=>'<i title="'+esc(a.name)+'" style="background:'+a.color+'"></i>').join(''):'')+'</span></span></button>'
 }}
 $('calendarGrid').innerHTML=out;document.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>openDay(b.dataset.date));document.querySelectorAll('[data-month]').forEach(b=>b.onclick=()=>focusMonth(+b.dataset.month));renderMobile();
 }
 function renderCards(){const holder=$('cards');holder.innerHTML=state.cards.map(c=>{const a=area(c.area);let progress=totalArea(c.area,c.basis),pct=c.type==='goal'?Math.max(0,Math.min(100,progress/c.target*100)):0;return '<article class="board-card" data-card="'+esc(c.id)+'" style="left:'+c.x+'px;top:'+c.y+'px;border-top:3px solid '+a.color+'"><div class="card-handle" data-drag="'+esc(c.id)+'"><span class="grip">⠿</span>'+esc(a.name)+'<button class="edit-card" data-edit="'+esc(c.id)+'" title="Editar tarjeta">Editar ···</button></div><h3 class="card-title">'+esc(c.title)+'</h3><div class="card-body">'+esc(c.body)+'</div>'+(c.type==='goal'?'<div class="card-progress">'+num(progress)+' / '+num(c.target)+'</div><div class="progressbar"><div style="width:'+pct+'%;background:'+a.color+'"></div></div><div class="card-status">'+num(progress/c.target*100)+'% · '+(c.basis==='done'?'días cumplidos':a.unit)+'</div>':'')+'</article>'}).join('');
 holder.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openCard(state.cards.find(c=>c.id===b.dataset.edit)));holder.querySelectorAll('[data-drag]').forEach(h=>h.addEventListener('pointerdown',e=>{if(e.target.closest('button')||e.button!==0)return;e.stopPropagation();const c=state.cards.find(c=>c.id===h.dataset.drag);drag={kind:'card',pointer:e.pointerId,c,startX:e.clientX,startY:e.clientY,x:c.x,y:c.y,el:h.closest('.board-card')};h.setPointerCapture(e.pointerId)}));renderMini()}
-function renderAll(){if($('album').open)drawAlbum();if($('report').open)drawReport();renderLayers();renderCalendar();renderCards();renderInfo();if($('quickPanel').classList.contains('open'))renderQuickDesktop()}
+function renderAll(){refreshPlans();if($('album').open)drawAlbum();if($('report').open)drawReport();renderLayers();renderCalendar();renderCards();renderInfo();if($('quickPanel').classList.contains('open'))renderQuickDesktop()}
 function bounds(all=true){const c=$('calendar');let b={x:50,y:55,w:c.offsetWidth,h:c.offsetHeight};if(all){for(const k of state.cards){const el=[...document.querySelectorAll('[data-card]')].find(x=>x.dataset.card===k.id);let l=Math.min(b.x,k.x),t=Math.min(b.y,k.y),r=Math.max(b.x+b.w,k.x+278),bot=Math.max(b.y+b.h,k.y+(el?.offsetHeight||200));b={x:l,y:t,w:r-l,h:bot-t}}}return b}
 function setCam(){cam.z=Math.max(.015,Math.min(4,cam.z));$('world').style.transform='translate('+cam.x+'px,'+cam.y+'px) scale('+cam.z+')';$('zoomText').textContent=Math.round(cam.z*100)+'%';$('cZoom').textContent=Math.round(cam.z*100)+'%';renderMini()}
 function fit(all=true){if(isMobile()&&mobileView!=='canvas'){setMobileView('canvas');requestAnimationFrame(()=>fit(all));return}const v=$('viewport'),b=bounds(all),pad=isMobile()?12:36;cam.z=Math.max(.015,Math.min(1.2,(v.clientWidth-pad*2)/b.w,(v.clientHeight-pad*2)/b.h));cam.x=(v.clientWidth-b.w*cam.z)/2-b.x*cam.z;cam.y=(v.clientHeight-b.h*cam.z)/2-b.y*cam.z;setCam()}
@@ -652,11 +767,15 @@ window.addEventListener('pointermove',e=>{if(touch.has(e.pointerId)){touch.set(e
 function release(e){touch.delete(e.pointerId);if(touch.size<2)pinch=null;if(drag&&drag.pointer===e.pointerId){if(drag.kind==='card')persist();drag=null;viewport.classList.remove('panning')}}window.addEventListener('pointerup',release);window.addEventListener('pointercancel',release);
 window.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,button')||$('modal').classList.contains('open'))return;if(e.code==='Space'){space=true;e.preventDefault()}if(e.key==='Escape')closeDay();if(e.key==='+'||e.key==='=')zoomAt(cam.z*1.2,viewport.clientWidth/2,viewport.clientHeight/2);if(e.key==='-')zoomAt(cam.z/1.2,viewport.clientWidth/2,viewport.clientHeight/2)});window.addEventListener('keyup',e=>{if(e.code==='Space')space=false});
 function closeDay(force=false){if(dirty&&!force&&!confirm('¿Cerrar sin guardar los cambios de este día?'))return false;$('drawer').classList.remove('open');selected=null;dirty=false;renderCalendar();return true}
-function openDay(date){if(selected&&dirty&&!confirm('¿Cambiar de día sin guardar los cambios?'))return;selected=date;editArea=layer==='all'?'habits':layer;dirty=false;$('drawer').classList.add('open');renderDay();renderCalendar()}
-function renderDay(){const date=selected;if(!date)return;const a=area(editArea),r=rec(date,editArea)||{},im=state.dominio[date],events=dateEvents(date);draftStatus=r.status||'';$('dayTitle').textContent=new Intl.DateTimeFormat('es-CO',{weekday:'long',day:'numeric',month:'long'}).format(new Date(date+'T12:00:00'));$('daySubtitle').textContent=date+' · 2027';let h='<div class="field"><label for="editArea">Área</label><select id="editArea">'+areas.map(x=>'<option value="'+x.id+'" '+(x.id===editArea?'selected':'')+'>'+x.name+'</option>').join('')+'</select></div><div class="field"><label>Estado del compromiso</label><div class="status-options" id="statuses">'+[['','Sin estado'],['done','✓ Cumplido'],['partial','Parcial'],['missed','No cumplido']].map(([v,n])=>'<button type="button" data-status="'+v+'" class="'+(draftStatus===v?'active':'')+'">'+n+'</button>').join('')+'</div></div>';
+function openDay(date){if(selected&&dirty&&!confirm('¿Cambiar de día sin guardar los cambios?'))return;selected=date;editArea=layer==='all'?'habits':layer;dirty=false;$('drawer').classList.add('open');renderDay();$('dayContent').scrollTop=0;renderCalendar()}
+function renderDay(){const date=selected;if(!date)return;const a=area(editArea),r=rec(date,editArea)||{},im=state.dominio[date],events=dateEvents(date);draftStatus=r.status||'';$('dayTitle').textContent=new Intl.DateTimeFormat('es-CO',{weekday:'long',day:'numeric',month:'long'}).format(new Date(date+'T12:00:00'));$('daySubtitle').textContent=layer==='all'?'Todas las áreas':area(layer).name;let h='<div class="field"><label for="editArea">Área</label><select id="editArea">'+areas.map(x=>'<option value="'+x.id+'" '+(x.id===editArea?'selected':'')+'>'+x.name+'</option>').join('')+'</select></div><div class="field"><label>Estado del compromiso</label><div class="status-options" id="statuses">'+[['','Sin estado'],['done','✓ Cumplido'],['partial','Parcial'],['missed','No cumplido']].map(([v,n])=>'<button type="button" data-status="'+v+'" class="'+(draftStatus===v?'active':'')+'">'+n+'</button>').join('')+'</div></div>';
 if(editArea==='dominio'){if(im)h+='<div class="info-box"><strong>Datos importados de DOMINIO</strong><br>Desbloqueos: '+num(im.unlocks)+' · pantalla: '+fmtMin(im.screenMinutes)+'<br>Ghost Unlocks: '+num(im.ghostUnlocks)+' · desconexión: '+fmtMin(im.longestOffMinutes)+'<br>Cobertura: '+({complete:'completa',partial:'parcial',unknown:'desconocida'})[im.coverage]+'<br><small>Se muestran antes que cualquier entrada manual. No se modifican desde este formulario.</small></div>';h+='<div class="subheading">Datos manuales (si no hay importación)</div><div class="field-row">'+[['unlocks','Desbloqueos'],['screenMinutes','Pantalla (min)'],['ghostUnlocks','Ghost Unlocks'],['longestOffMinutes','Desconexión máx. (min)']].map(([k,n])=>'<div class="field"><label for="'+k+'">'+n+'</label><input id="'+k+'" type="number" min="0" step="'+(k.includes('Minutes')?'0.1':'1')+'" max="'+(k.includes('Minutes')?1440:100000)+'" value="'+esc(r[k]??'')+'"></div>').join('')+'</div>'}else h+='<div class="field"><label for="amount">'+esc(a.metric)+' ('+esc(a.unit)+')</label><input id="amount" type="number" step="any" '+(editArea==='finance'?'':'min="0"')+' placeholder="Sin registro" value="'+esc(r.amount??'')+'"><small>Deja vacío si no lo mediste. Cero significa que lo registraste como cero.</small></div>';
-h+='<div class="field"><label for="note">Reflexión o nota</label><textarea id="note" placeholder="¿Qué ocurrió hoy?">'+esc(r.note||'')+'</textarea></div><div class="subheading">Planes para este día</div>'+events.map(e=>'<div class="event-item"><span class="square" style="background:'+area(e.area).color+'"></span><div class="info"><strong>'+esc(e.title)+'</strong><small>'+esc(area(e.area).name)+' · '+e.start+' → '+e.end+'</small></div><button data-event="'+esc(e.id)+'">Editar</button></div>').join('')+(!events.length?'<p class="tiny">Aún no hay planes.</p>':'')+'<button id="dayPlan">＋ Añadir plan</button>';
-$('dayContent').innerHTML=h;$('editArea').onchange=e=>{if(dirty&&!confirm('¿Cambiar de área sin guardar?')){e.target.value=editArea;return}editArea=e.target.value;dirty=false;renderDay()};document.querySelectorAll('[data-status]').forEach(b=>b.onclick=()=>{draftStatus=b.dataset.status;dirty=true;document.querySelectorAll('[data-status]').forEach(x=>x.classList.toggle('active',x===b))});$('dayContent').querySelectorAll('input,textarea').forEach(el=>el.oninput=()=>dirty=true);$('dayPlan').onclick=()=>openEvent(null,date);document.querySelectorAll('[data-event]').forEach(b=>b.onclick=()=>openEvent(state.events.find(e=>e.id===b.dataset.event)));}
+h+='<div class="field"><label for="note">Reflexión o nota</label><textarea id="note" placeholder="¿Qué ocurrió hoy?">'+esc(r.note||'')+'</textarea></div>';
+$('dayContent').innerHTML='<section id="planArea"></section><details class="optionalArea" id="manualDetail"><summary>Notas y métricas por área<small>Opcional · Guarda aquí cantidades, reflexiones o el estado general del área.</small></summary>'+h+'</details>';
+refreshPlans();
+const detail=$('manualDetail'),actions=$('manualActions');actions.hidden=true;
+detail.ontoggle=()=>{actions.hidden=!detail.open};
+$('editArea').onchange=e=>{if(dirty&&!confirm('¿Cambiar de área sin guardar?')){e.target.value=editArea;return}editArea=e.target.value;dirty=false;renderDay();$('manualDetail').open=true};document.querySelectorAll('[data-status]').forEach(b=>b.onclick=()=>{draftStatus=b.dataset.status;dirty=true;document.querySelectorAll('[data-status]').forEach(x=>x.classList.toggle('active',x===b))});$('dayContent').querySelectorAll('input,textarea').forEach(el=>el.oninput=()=>dirty=true);}
 function readNumber(input){if(!input||input.value==='')return null;let n=input.valueAsNumber;if(!Number.isFinite(n)||!input.checkValidity()||Math.abs(n)>1e12)throw Error('Revisa los valores numéricos.');return n}
 $('saveDay').onclick=()=>{try{const r={status:draftStatus,note:$('note').value.slice(0,5000),amount:null};if(editArea==='dominio'){for(const k of dmKeys)r[k]=readNumber($(k));r.amount=r.unlocks}else r.amount=readNumber($('amount'));if(r.status||r.note||Number.isFinite(r.amount)||dmKeys.some(k=>Number.isFinite(r[k]))){(state.logs[selected]??={})[editArea]=r}else{delete state.logs[selected]?.[editArea];if(state.logs[selected]&&!Object.keys(state.logs[selected]).length)delete state.logs[selected]}dirty=false;persist();renderAll();renderDay();toast('Día guardado')}catch(e){toast(e.message)}};
 $('deleteLog').onclick=()=>{if(!selected||!confirm('¿Quitar el registro manual de esta área y día? Los planes y datos importados se conservan.'))return;delete state.logs[selected]?.[editArea];if(state.logs[selected]&&!Object.keys(state.logs[selected]).length)delete state.logs[selected];dirty=false;persist();renderAll();renderDay()};
@@ -664,7 +783,7 @@ function modal(title,form,callback,deleteFn){$('sidebar').classList.remove('open
 function closeModal(){$('modal').classList.remove('open')}
 $('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('modal').classList.contains('open')){e.stopPropagation();closeModal()}});
 function selectArea(a){return '<div class="field"><label for="mArea">Área</label><select id="mArea">'+areas.map(x=>'<option value="'+x.id+'" '+(x.id===a?'selected':'')+'>'+x.name+'</option>').join('')+'</select></div>'}
-function openEvent(e,date){const start=e?.start||date||selected||(isMobile()?iso(mobileMonth,1):'2027-01-01'),end=e?.end||start,a=e?.area|| (layer==='all'?editArea:layer);modal(e?'Editar plan':'Nuevo plan', '<div class="field"><label for="mTitle">Nombre</label><input id="mTitle" required maxlength="180" placeholder="Ej. Reto de 30 días" value="'+esc(e?.title||'')+'"></div>'+selectArea(a)+'<div class="field-row"><div class="field"><label for="mStart">Desde</label><input type="date" id="mStart" min="2027-01-01" max="2027-12-31" required value="'+start+'"></div><div class="field"><label for="mEnd">Hasta</label><input type="date" id="mEnd" min="2027-01-01" max="2027-12-31" required value="'+end+'"></div></div><div class="field"><label for="mBody">Detalle opcional</label><textarea id="mBody">'+esc(e?.note||'')+'</textarea></div>',()=>{const s=$('mStart').value,t=$('mEnd').value;if(!validDate(s)||!validDate(t)||s>t)throw Error('Selecciona un rango válido de 2027.');let item={id:e?.id||id(),title:$('mTitle').value.trim(),area:$('mArea').value,start:s,end:t,note:$('mBody').value.slice(0,5000)};if(!item.title)throw Error('Escribe un nombre.');if(e)state.events=state.events.map(x=>x.id===e.id?item:x);else state.events.push(item);persist();renderAll();if(selected&&!dirty)renderDay();toast('Plan guardado')},e?()=>{state.events=state.events.filter(x=>x.id!==e.id);persist();renderAll();if(selected&&!dirty)renderDay()}:null);$('mStart').onchange=()=>{if($('mEnd').value<$('mStart').value)$('mEnd').value=$('mStart').value}}
+function openEvent(e,date){const start=e?.start||date||selected||(isMobile()?iso(mobileMonth,1):dateInYear()),end=e?.end||start,a=e?.area|| (layer==='all'?editArea:layer);modal(e?'Editar plan':'Nueva tarea', '<div class="field"><label for="mTitle">Nombre</label><input id="mTitle" required maxlength="180" placeholder="Ej. Leer 30 minutos" value="'+esc(e?.title||'')+'"></div>'+selectArea(a)+'<div class="field-row"><div class="field"><label for="mStart">Desde</label><input type="date" id="mStart" min="2027-01-01" max="2027-12-31" required value="'+start+'"></div><div class="field"><label for="mEnd">Hasta</label><input type="date" id="mEnd" min="2027-01-01" max="2027-12-31" required value="'+end+'"></div></div><p class="tiny">Usa la misma fecha para una tarea única. Si eliges varios días, tendrás una casilla independiente cada día, incluidos los fines de semana.</p><div class="field"><label for="mBody">Detalle opcional</label><textarea id="mBody">'+esc(e?.note||'')+'</textarea></div>',()=>{const s=$('mStart').value,t=$('mEnd').value;if(!validDate(s)||!validDate(t)||s>t)throw Error('Selecciona un rango válido de 2027.');let item={id:e?.id||id(),title:$('mTitle').value.trim(),area:$('mArea').value,start:s,end:t,checks:validChecks(e,s,t),note:$('mBody').value.slice(0,5000)};if(!item.title)throw Error('Escribe un nombre.');if(layer!=='all'&&item.area!==layer)layer='all';if(e&&Object.keys(e.checks||{}).length>Object.keys(item.checks).length&&!confirm('El nuevo intervalo excluye días marcados. ¿Quitar esas marcas y guardar?'))throw Error('Se conserva el intervalo anterior.');if(e)state.events=state.events.map(x=>x.id===e.id?item:x);else state.events.push(item);persist();renderAll();if(storageOK)toast('Plan guardado · toca una fecha para marcarlo')},e?()=>{state.events=state.events.filter(x=>x.id!==e.id);persist();renderAll();refreshPlans()}:null);$('mStart').onchange=()=>{if($('mEnd').value<$('mStart').value)$('mEnd').value=$('mStart').value}}
 function openCard(c,type='note'){let isGoal=c?.type==='goal'||(!c&&type==='goal');modal(c?'Editar tarjeta':isGoal?'Nuevo objetivo anual':'Nueva nota libre','<div class="field"><label for="mTitle">Título</label><input id="mTitle" required maxlength="180" placeholder="'+(isGoal?'Ej. 200 entrenamientos':'Título de la nota')+'" value="'+esc(c?.title||'')+'"></div>'+selectArea(c?.area||(layer==='all'?'projects':layer))+'<div class="field"><label for="mBody">'+(isGoal?'Por qué es importante':'Contenido')+'</label><textarea id="mBody">'+esc(c?.body||'')+'</textarea></div>'+(isGoal?'<div class="field"><label for="mBasis">Medir progreso por</label><select id="mBasis"><option value="done" '+(c?.basis!=='amount'?'selected':'')+'>Días marcados como cumplidos</option><option value="amount" '+(c?.basis==='amount'?'selected':'')+'>Suma de la métrica del área</option></select><small id="goalUnit"></small></div><div class="field"><label for="mTarget">Meta total de 2027</label><input id="mTarget" type="number" min="1" max="1000000000000" step="any" required value="'+esc(c?.target||100)+'"></div>':''),()=>{const title=$('mTitle').value.trim();if(!title)throw Error('Escribe un título.');const newCard={id:c?.id||id(),type:isGoal?'goal':'note',area:$('mArea').value,title,body:$('mBody').value.slice(0,5000),x:c?.x??1340,y:c?.y??Math.max(55,...state.cards.filter(x=>Math.abs(x.x-1340)<280).map(x=>x.y+((Array.from(document.querySelectorAll('[data-card]')).find(el=>el.dataset.card===x.id)?.offsetHeight)||180)+24)),basis:isGoal?$('mBasis').value:'done',target:isGoal?readNumber($('mTarget')):1};if(c)state.cards=state.cards.map(x=>x.id===c.id?newCard:x);else state.cards.push(newCard);persist();renderAll();if(!c&&isMobile()){setMobileView('board')}else if(!c){cam.x=viewport.clientWidth/2-(newCard.x+139)*cam.z;cam.y=viewport.clientHeight/2-(newCard.y+80)*cam.z;setCam()}toast('Tarjeta guardada')},c?()=>{state.cards=state.cards.filter(x=>x.id!==c.id);persist();renderAll()}:null);if(isGoal){const update=()=>{$('goalUnit').textContent=$('mBasis').value==='done'?'Unidad: días cumplidos.':area($('mArea').value).metric+' ('+area($('mArea').value).unit+'). Es una meta acumulativa, no un límite máximo. Para una meta de reducción de DOMINIO, utiliza días cumplidos.'};$('mArea').onchange=$('mBasis').onchange=update;update()}}
 function importDom(o){if(o.schema!=='dominio.daily.v1'||o.timezone!=='America/Bogota'||!Array.isArray(o.days))throw Error('Se requiere esquema dominio.daily.v1, zona America/Bogota y lista days.');const valid=[],ignored=[];for(const row of o.days){if(row&&typeof row.date==='string'&&!row.date.startsWith('2027-')){ignored.push(row.date);continue}valid.push(validateDaily(row))}
 if(!valid.length)throw Error('No hay días de 2027 en el archivo.');let replaced=0,added=0,skipped=0,merged={...state.dominio};for(const row of valid){const prev=merged[row.date];if(prev&&prev.updatedAt&&(!row.updatedAt||Date.parse(row.updatedAt)<Date.parse(prev.updatedAt))){skipped++;continue}if(prev&&JSON.stringify(prev)===JSON.stringify(row)){skipped++;continue}if(prev)replaced++;else added++;merged[row.date]=row}
@@ -686,14 +805,17 @@ function mobileDateModel(date){
  let ars=areas.filter(a=>(layer==='all'||layer===a.id)&&recorded(date,a.id)),ev=dateEvents(date).filter(e=>layer==='all'||e.area===layer),r=layer==='all'?null:rec(date,layer),status=mode==='plan'?'':r?.status||'',v='';
  if(layer==='dominio'&&mode!=='plan'){const item=dm(date);if(item&&Number.isFinite(item[domMetric]))v=(domMetric.endsWith('Minutes')?fmtMin(item[domMetric]):num(item[domMetric]))+(state.dominio[date]&&state.dominio[date].coverage!=='complete'?'*':'')}
  else if(r&&Number.isFinite(r.amount)&&mode!=='plan')v=num(r.amount);
- return {ars,ev,status,v};
+ const tasks=taskTotals(ev,date);
+ if(tasks.total&&(mode!=='log'||(tasks.done&&!v)))status=tasks.kind;
+ return {ars,ev,status,v,tasks};
 }
 function mobileStats(start,end){
  const ds=allDates().filter(d=>d>=start&&d<=end&&(layer==='all'||recorded(d,layer))),plans=state.events.filter(e=>e.start<=end&&e.end>=start&&(layer==='all'||e.area===layer));let result;
  if(layer==='dominio'){const vals=ds.map(d=>dm(d)?.[domMetric]).filter(Number.isFinite),sum=vals.length?(domMetric==='longestOffMinutes'?Math.max(...vals):vals.reduce((a,b)=>a+b,0)):null;
  result=[[ds.length,'Días registrados'],[domMetric.endsWith('Minutes')?fmtMin(sum):num(sum),domMetric==='longestOffMinutes'?'Mayor desconexión':dmLabels[domMetric]],[plans.length,'Planes']];
  }else if(layer==='all'){result=[[ds.length,'Días registrados'],[plans.length,'Planes'],[state.cards.filter(c=>c.type==='goal').length,'Objetivos anuales']]}
- else{const rr=ds.map(d=>rec(d,layer)).filter(Boolean),vals=rr.map(r=>r.amount).filter(Number.isFinite);result=[[ds.length,'Días registrados'],[rr.filter(r=>r.status==='done').length,'Cumplidos'],[vals.length?num(vals.reduce((a,b)=>a+b,0)):'—',area(layer).unit]]}
+ else{const rr=ds.map(d=>rec(d,layer)).filter(Boolean),vals=rr.map(r=>r.amount).filter(Number.isFinite);result=[[ds.length,'Días registrados'],[ds.filter(d=>rec(d,layer)?.status==='done'||(!rec(d,layer)?.status&&taskTotals(dateEvents(d).filter(e=>e.area===layer),d).kind==='taskFull')).length,'Cumplidos'],[vals.length?num(vals.reduce((a,b)=>a+b,0)):'—',area(layer).unit]]}
+ if(plans.length&&mode!=='log')return planOverview(plans,start,end)+'<details class="manualSummary"><summary>Ver métricas del periodo</summary><div class="mobile-summary">'+result.map(([v,t])=>'<div class="mobile-stat"><strong>'+esc(v)+'</strong><span>'+esc(t)+'</span></div>').join('')+'</div></details>';
  return '<div class="mobile-summary">'+result.map(([v,t])=>'<div class="mobile-stat"><strong>'+esc(v)+'</strong><span>'+esc(t)+'</span></div>').join('')+'</div>';
 }
 function renderMobile(){
@@ -713,21 +835,22 @@ function renderMobile(){
   for(let i=0;i<offset;i++)content+='<div class="mobile-day empty"></div>';
   for(let d=1;d<=days[mobileMonth];d++){
    const date=iso(mobileMonth,d),w=new Date(2027,mobileMonth,d).getDay(),m=mobileDateModel(date);
-   const val=m.v||((mode!=='log'&&m.ev.length)?m.ev[0].title:'');
-   content+='<button class="mobile-day '+(w===0||w===6?'weekend ':'')+m.status+(selected===date?' selected':'')+'" data-mdate="'+date+'" aria-label="'+esc(date+(m.ev.length?' '+m.ev.map(x=>x.title).join(', '):''))+'"><span class="mday-top"><span>'+d+'</span><span class="state-symbol">'+({done:'✓',partial:'◐',missed:'×'}[m.status]||'')+'</span></span><span class="mday-bottom">'+(val?'<span class="mday-detail">'+esc(val)+'</span>':'')+'<span class="mday-bars events">'+(mode!=='log'?m.ev.slice(0,4).map(e=>'<i style="background:'+area(e.area).color+'"></i>').join(''):'')+'</span><span class="mday-bars">'+(mode!=='plan'?m.ars.map(a=>'<i style="background:'+a.color+'"></i>').join(''):'')+'</span></span></button>';
+   const show=m.status.startsWith('task');
+   const val=show?'':m.v;
+   content+='<button class="mobile-day '+(w===0||w===6?'weekend ':'')+m.status+(selected===date?' selected':'')+'" data-mdate="'+date+'" aria-label="'+esc(date+' '+taskLabel(m.tasks)+(m.ev.length?' '+m.ev.map(x=>x.title).join(', '):''))+'"><span class="mday-top"><span>'+d+'</span><span class="state-symbol">'+(show?taskMark(m.tasks):({done:'✓',partial:'◐',missed:'×'}[m.status]||''))+'</span></span><span class="mday-bottom">'+(show?'<span class="taskRatio">'+m.tasks.ratio+'</span>':'')+(val?'<span class="mday-detail">'+esc(val)+'</span>':'')+'<span class="mday-bars events">'+(mode!=='log'&&!show?m.ev.slice(0,4).map(e=>'<i style="background:'+area(e.area).color+'"></i>').join(''):'')+'</span><span class="mday-bars">'+(mode!=='plan'?m.ars.map(a=>'<i style="background:'+a.color+'"></i>').join(''):'')+'</span></span></button>';
   }
-  content+='</div></div><p class="mobile-help">Toca un día para registrar hábitos, resultados o crear un plan. '+(layer==='dominio'?'* Datos con cobertura parcial o desconocida.':'Las marcas de color indican áreas y planes.')+'</p>';
+  content+='</div></div><p class="mobile-help">Toca una fecha para marcar tareas o añadir una nueva. '+(layer==='dominio'?'* Datos con cobertura parcial o desconocida.':'La fracción indica cuántas tareas hiciste ese día.')+'</p>';
   const plans=state.events.filter(e=>e.start<=end&&e.end>=start&&(layer==='all'||e.area===layer));
-  content+='<section class="mobile-plans"><div class="mobile-sectionhead"><h2>Planes del mes</h2><button id="mPlan">＋ Añadir</button></div>'+ (plans.length?plans.map(e=>'<button class="m-plan" data-mevent="'+esc(e.id)+'"><span class="stripe" style="background:'+area(e.area).color+'"></span><span><strong>'+esc(e.title)+'</strong><small>'+esc(area(e.area).name)+' · '+e.start.slice(8)+'/'+e.start.slice(5,7)+' – '+e.end.slice(8)+'/'+e.end.slice(5,7)+'</small></span><span class="chev">›</span></button>').join(''):'<p class="mobile-help">Aún no tienes planes para este mes.</p>')+'</section>';
+  content+='<section class="mobile-plans"><div class="mobile-sectionhead"><h2>Planes del mes</h2><button id="mPlan">＋ Añadir</button></div>'+ (plans.length?plans.map(e=>planRow(e,start,end)).join(''):'<p class="mobile-help">Aún no tienes planes para este mes.</p>')+'</section>';
  }else if(mobileView==='year'){
   h='<div class="mobile-head"><div><small>Tu año de un vistazo</small><h1>2027</h1></div></div>';content=mobileStats('2027-01-01','2027-12-31')+'<div class="year-grid">';
   for(let m=0;m<12;m++){
-   let count=0,mini='',offset=(new Date(2027,m,1).getDay()+6)%7;for(let i=0;i<offset;i++)mini+='<span class="mini-day blank"></span>';
-   for(let d=1;d<=days[m];d++){const date=iso(m,d),v=mobileDateModel(date),w=new Date(2027,m,d).getDay();if(v.ars.length&&mode!=='plan')count++;let st=v.status||((mode!=='plan'&&v.ars.length)?(layer==='all'?'done':'logged'):''),planned=v.ev.length&&mode!=='log';mini+='<span class="mini-day '+(w===0||w===6?'weekend ':'')+st+(planned?' plan':'')+'" title="'+date+'"></span>'}
+   const monthly=taskTotals(state.events.filter(e=>layer==='all'||layer===e.area),iso(m,1),iso(m,days[m]));let count=0,mini='',offset=(new Date(2027,m,1).getDay()+6)%7;for(let i=0;i<offset;i++)mini+='<span class="mini-day blank"></span>';
+   for(let d=1;d<=days[m];d++){const date=iso(m,d),v=mobileDateModel(date),w=new Date(2027,m,d).getDay();if(v.ars.length&&mode!=='plan')count++;let st=v.status||((mode!=='plan'&&v.ars.length)?(layer==='all'?'done':'logged'):''),planned=v.ev.length&&mode!=='log';mini+='<span class="mini-day '+(w===0||w===6?'weekend ':'')+st+(planned&&!v.tasks.total?' plan':'')+'" title="'+date+'"></span>'}
    const remain=(7-(offset+days[m])%7)%7;for(let i=0;i<remain;i++)mini+='<span class="mini-day blank"></span>';
-   content+='<button class="mobile-year-card" data-mmonth="'+m+'" aria-label="Abrir '+months[m]+'"><div class="mini-title">'+months[m]+'<span>'+count+' reg.</span></div><span class="mini-days">'+mini+'</span></button>';
+   content+='<button class="mobile-year-card" data-mmonth="'+m+'" aria-label="Abrir '+months[m]+'"><div class="mini-title">'+months[m]+'<span>'+(monthly.total?'✓ '+monthly.ratio:count+' reg.')+'</span></div><span class="mini-days">'+mini+'</span></button>';
   }
-  content+='</div><p class="mobile-help">Toca cualquier mes para acercarte. Verde: registro general o compromiso cumplido. Verde tenue: dato registrado sin estado. Morado: plan.</p>';
+  content+='</div><p class="mobile-help">Toca cualquier mes para acercarte. Tareas hechas en verde, parciales en amarillo y pendientes en morado. Los tonos suaves indican registros por área.</p>';
  }else{
   h='<div class="mobile-head"><div><small>Tu norte para 2027</small><h1>Objetivos</h1></div></div>';
   content='<div class="mobile-card-actions"><button id="mAddGoal" class="primary">＋ Objetivo anual</button><button id="mAddNote">＋ Nota libre</button></div><div class="mobile-board">';
@@ -738,6 +861,7 @@ function renderMobile(){
  $('mPrev')&&($('mPrev').onclick=()=>{if(mobileMonth>0){mobileMonth--;setMobileView('month')}});$('mNext')&&($('mNext').onclick=()=>{if(mobileMonth<11){mobileMonth++;setMobileView('month')}});
  document.querySelectorAll('[data-mdate]').forEach(b=>b.onclick=()=>openDay(b.dataset.mdate));
  document.querySelectorAll('[data-mmonth]').forEach(b=>b.onclick=()=>{mobileMonth=+b.dataset.mmonth;setMobileView('month')});
+ document.querySelectorAll('[data-planopen]').forEach(b=>b.onclick=()=>openDay(b.dataset.planopen));
  document.querySelectorAll('[data-mevent]').forEach(b=>b.onclick=()=>openEvent(state.events.find(e=>e.id===b.dataset.mevent)));
  document.querySelectorAll('[data-medit]').forEach(b=>b.onclick=()=>openCard(state.cards.find(c=>c.id===b.dataset.medit)));
  $('mPlan')&&($('mPlan').onclick=()=>openEvent(null,iso(mobileMonth,1)));
@@ -1137,7 +1261,7 @@ function reportRange(mode,anchor){
 function reportData(mode,anchor,t,book=state.daily){
  const [start,end]=reportRange(mode,anchor);
  const dates=Object.keys(book).filter(k=>k<=t&&entryCount(book[k])).sort();
- const first=dates[0]||t;
+ const first=[dates[0]||t,...checkedDates().filter(d=>d<=t)].sort()[0];
  const stats={start,end,first,days:[],elapsed:0,active:0,full:0,taken:0,planned:0,work:0,rest:0,minutes:0,reps:0,best:0,spent:0,logged:0,zero:0,xp:0,record:0};
  for(const k of dates)stats.record=Math.max(stats.record,pushSum(book[k].push?.reps||[]));
  for(let k=start;k<=end;k=dayShift(k,1)){
@@ -1170,8 +1294,8 @@ function reportNote(s){
  return lead+'Cada vez que vuelves, seguimos desde donde quedamos.'
 }
 function reportDetail(k){
- const r=state.daily[k]||{},bits=[];
- if(!entryCount(r))return '<b>'+chartDate(k)+'</b> · Sin registros';
+ const r=state.daily[k]||{},bits=dateEvents(k).map(e=>(e.checks?.[k]?'✓ ':'○ ')+esc(e.title));
+ if(!entryCount(r)&&!bits.length)return '<b>'+chartDate(k)+'</b> · Sin registros';
  const meds=planned(k,r).filter(m=>r[m.key]).map(m=>esc(m.name));
  if(meds.length)bits.push('Suplementos · '+meds.join(', '));
  if(r.free)bits.push(esc(activityText(r.free)));
@@ -1186,12 +1310,12 @@ function diary(t){
  const fmt=new Intl.DateTimeFormat('es-CO',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
  function row(k){
   const r=state.daily[k]||{},n=routineCount(r),ids=missionKeys(r).map(key=>r.bonds?.[key]).filter(i=>owns(c,i));
-  const label=fmt.format(new Date(k+'T12:00Z'));
-  return '<details class="daylog"><summary><b>'+(k===t?'Hoy · ':k===dayShift(t,-1)?'Ayer · ':'')+label+'</b><br>'+ (n?(n===1?'1 misión':n+' misiones')+' · Racha de '+runs[k]+(runs[k]===1?' día':' días'):r.push?'Rondas en curso':k===t?'Día abierto':'Sin misiones')+'</summary><div>'+reportDetail(k)+
+  const label=fmt.format(new Date(k+'T12:00Z')),checks=taskTotals(dateEvents(k),k);
+  return '<details class="daylog"><summary><b>'+(k===t?'Hoy · ':k===dayShift(t,-1)?'Ayer · ':'')+label+'</b><br>'+ (n?(n===1?'1 misión':n+' misiones')+' · Racha de '+runs[k]+(runs[k]===1?' día':' días'):r.push?'Rondas en curso':k===t?'Día abierto':'Sin misiones')+(checks.total?' · Tareas '+checks.ratio:'')+'</summary><div>'+reportDetail(k)+
   (ids.length?'<br>♥ '+[...new Set(ids)].map(i=>mixShort(c.list[i])+' +'+ids.filter(x=>x===i).length).join(' · '):'')+'</div></details>'
  }
  const last=Array.from({length:7},(_,i)=>dayShift(t,-i));
- const past=Object.keys(state.daily).filter(k=>k<last[6]&&entryCount(state.daily[k])).sort().reverse();
+ const past=[...new Set(Object.keys(state.daily).filter(k=>entryCount(state.daily[k])).concat(checkedDates()))].filter(k=>k<last[6]).sort().reverse();
  return '<section class="diary"><h3>Mi diario · últimos 7 días</h3><small>Abre cada día para ver los detalles. Una misión completada mantiene la racha.</small>'+last.map(row).join('')+
  (past.length?'<details><summary>Registros anteriores ('+past.length+')</summary>'+past.map(row).join('')+'</details>':'')+'</section>'
 }
@@ -1223,7 +1347,7 @@ function reportMarkup(mode,anchor,t){
  metric('Movimiento',s.work+(s.work===1?' día':' días'),s.minutes+' min libres · '+s.rest+' de descanso')+
  metric('Flexiones',s.reps+' en total','Mejor sesión · '+s.best)+
  metric('Gastos',s.logged?money(s.spent):'Sin datos',s.logged+' días registrados · '+s.zero+' sin gastos'+(budget?'<br>Presupuesto · '+money(budget):''))+'</div>'+
- '<section class="diary"><h3>Mis datos</h3><p data-current>'+esc(statusText())+'</p><button data-verify>Comprobar guardado</button> <button data-backup>Exportar respaldo</button><p role="status" id="saveProof"></p></section>'+mixHistory(s,t,p)+diary(t)+'<div class="reportCalendar">'+calendar+'</div>'+
+ '<section class="diary"><h3>Mis datos</h3><p data-current>'+esc(statusText())+'</p><button data-verify>Comprobar guardado</button> <button data-backup>Exportar respaldo</button><p role="status" id="saveProof"></p></section>'+planOverview(state.events,s.start,s.end)+mixHistory(s,t,p)+diary(t)+'<div class="reportCalendar">'+calendar+'</div>'+
  '<div class="allTime"><h3>Desde el comienzo</h3>Racha actual · '+p.run+' días<br>Mejor racha · '+p.best+' días<br>Récord de flexiones · '+s.record+' de 100<br>'+p.full+' días completos · '+p.stars+' estrellas · '+p.comebacks+' reencuentros</div>'+
  '<small>La constancia cuenta los días con actividad desde tu primer registro hasta hoy dentro del periodo. Una ronda parcial cuenta como actividad. Los XP se suman al cerrar la misión.</small>'
 }
@@ -1793,7 +1917,7 @@ function routine(){
  '<div class="savedHere" role="status">'+(!storageOK||loadingProblem?'Error al guardar · exporta un respaldo':esc(statusText()))+'</div>'+
  '</div><div class="agenda">'+
  (d>t?'<p>Las misiones se abren ese día.</p>':
- (validDate(d)&&dateEvents(d).length?'<section class="plansToday"><b>Planes del día</b>'+dateEvents(d).map(e=>'<button class="quick-plan" data-qplan="'+esc(e.id)+'">'+esc(e.title)+'</button>').join('')+'</section>':'')+
+ (validDate(d)&&dateEvents(d).length?'<section class="plansToday"><b>Planes del día</b>'+taskList(d,dateEvents(d))+'</section>':'')+
  supplements(d,r,task)+
  (state.legacyDays?'<p>Mi Mochi original · '+state.legacyDays+' días completos</p>':'')+
  '<small>Marca solo las tomas realizadas según tus indicaciones.</small>'+
@@ -1861,20 +1985,21 @@ function routineSave(k,cost){
 
 function quickMarkup(){
  const now=todayISO(),isToday=quickDate===now,isFuture=quickDate>now,arr=areas.filter(a=>recorded(quickDate,a.id)),allPlans=dateEvents(quickDate),d=new Date(quickDate+'T12:00:00Z'),label=new Intl.DateTimeFormat('es-CO',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(d),weekStart=dayShift(quickDate,-((d.getUTCDay()+6)%7)),weekDays=Array.from({length:7},(_,i)=>dayShift(weekStart,i)),weekDates=weekDays.filter(x=>validDate(x)&&x<=now),past=weekDates.length,withAny=weekDates.filter(x=>areas.some(a=>recorded(x,a.id))).length;
- const named=allPlans.length?allPlans[0].title:null,goal=state.cards.find(x=>x.type==='goal');
+ const named=allPlans.find(e=>!e.checks?.[quickDate])?.title,goal=state.cards.find(x=>x.type==='goal');
  let html=routine()+'<details class="atlasMore" '+(quickDate!==dateInYear()||document.querySelector('.atlasMore')?.open?'open':'')+'><summary>ATLAS 2027 · Planes y seguimiento semanal</summary><div class="quick-date"><button data-quick-prev aria-label="Día anterior" '+(quickDate==='2027-01-01'?'disabled':'')+'>‹</button><input type="date" data-quick-date aria-label="Fecha de registro" min="2027-01-01" max="2027-12-31" value="'+quickDate+'"><button data-quick-next aria-label="Día siguiente" '+(quickDate==='2027-12-31'?'disabled':'')+'>›</button></div><div class="quick-next">'+(isFuture?'<strong>Planifica '+esc(label)+'.</strong> Esta fecha aún no ha llegado.':isToday?'<strong>'+esc(label)+'.</strong> '+(named?'Tu prioridad planificada: '+esc(named):goal?'Acércate a tu objetivo: '+esc(goal.title):'Elige una acción que te acerque a tus objetivos.'):'<strong>'+esc(label)+'.</strong> Revisa lo que realmente hiciste.')+'</div>';
  html+='<div class="quick-block"><header><h2>'+ (isFuture?'Preparación del día':'Registro rápido')+'</h2><div class="quick-progress"><strong>'+arr.length+'</strong> áreas registradas</div></header><div class="quick-bar"><div style="width:'+Math.round(arr.length/areas.length*100)+'%"></div></div>';
- if(isFuture)html+='<p class="quick-help">Puedes añadir planes ahora. El registro de cumplimiento quedará disponible en la fecha correspondiente.</p>';
+ if(isFuture)html+='<p class="quick-help">Puedes añadir planes ahora. Puedes marcar las tareas que ya adelantaste.</p>';
  else{
  for(const a of areas){const r=rec(quickDate,a.id),status=r?.status||'';html+='<div class="quick-area"><div class="q-name"><i class="qdot" style="background:'+a.color+'"></i>'+esc(a.name)+'</div><button class="q-detail" data-qdetail="'+a.id+'">Detalle</button><div class="quick-actions">'+[['done','✓','Cumplido'],['partial','◐','Parcial'],['missed','×','No cumplido']].map(([v,t,l])=>'<button class="'+v+(status===v?' active':'')+'" data-qstatus="'+v+'" data-qa="'+a.id+'" aria-label="'+esc(a.name+': '+l)+'" aria-pressed="'+(status===v)+'">'+t+'</button>').join('')+'</div></div>'}
  html+='<p class="quick-help">Un toque registra el estado. Toca de nuevo para quitarlo. Usa Detalle para cantidades, notas y métricas de DOMINIO. No necesitas registrar todas las áreas cada día.</p>'}
  html+='</div><div class="quick-block"><header><h2>Planes</h2><button class="primary" data-quick-plan>＋ Añadir</button></header>';
- html+=allPlans.length?allPlans.map(e=>'<button class="quick-plan" data-qplan="'+esc(e.id)+'"><span class="stripe" style="background:'+area(e.area).color+'"></span><span><strong>'+esc(e.title)+'</strong><small>'+esc(area(e.area).name)+'</small></span></button>').join(''):'<p class="quick-help">No hay planes para esta fecha.</p>';html+='</div>';
+ html+=allPlans.length?taskList(quickDate,allPlans):'<p class="quick-help">No hay planes para esta fecha.</p>';html+='</div>';
  html+='<div class="quick-block"><header><h2>Esta semana</h2><span class="quick-progress"><strong>'+(past?withAny+' de '+past:'Aún no inicia')+'</strong>'+(past?' días':'')+'</span></header><p class="quick-help">Registros hasta hoy · gris = sin datos, no incumplimiento.</p>';
  for(const a of areas){html+='<div class="week-line"><span>'+esc(a.name)+'</span><div class="week-dots">'+weekDays.map(x=>'<span title="'+x+'" class="'+(weekDates.includes(x)?rec(x,a.id)?.status||(recorded(x,a.id)?'logged':''):'')+'"></span>').join('')+'</div></div>'}return html+'</div></details>';
 }
 function rerenderQuick(){if(isMobile())renderMobile();else renderQuickDesktop()}
 function bindQuick(root){
+ bindPlans(root);
  root.querySelectorAll('[data-album]').forEach(b=>b.onclick=()=>openAlbum());
  bindTraining(root);bindPush(root);greet(root);bindBridge(root);bindSupplements(root);
  const exportBtn=root.querySelector('[data-export]');if(exportBtn)exportBtn.onclick=()=>download('Mochi_respaldo.json',state);
@@ -1893,8 +2018,8 @@ function bindQuick(root){
  const bind=(q,func)=>root.querySelectorAll(q).forEach(el=>el.onclick=()=>func(el));
  bind('[data-quick-prev]',()=>{if(quickDate>'2027-01-01'){quickDate=dayShift(quickDate,-1);rerenderQuick()}});bind('[data-quick-next]',()=>{if(quickDate<'2027-12-31'){quickDate=dayShift(quickDate,1);rerenderQuick()}});
  const qi=root.querySelector('[data-quick-date]');if(qi)qi.onchange=()=>{if(validDate(qi.value)){quickDate=qi.value;rerenderQuick()}};
- bind('[data-quick-plan]',()=>openEvent(null,quickDate));bind('[data-qplan]',el=>openEvent(state.events.find(x=>x.id===el.dataset.qplan)));
- bind('[data-qdetail]',el=>{if(quickDate>todayISO())return;openDay(quickDate);editArea=el.dataset.qdetail;renderDay()});
+ bind('[data-quick-plan]',()=>openEvent(null,quickDate));
+ bind('[data-qdetail]',el=>{if(quickDate>todayISO())return;openDay(quickDate);editArea=el.dataset.qdetail;renderDay();$('manualDetail').open=true});
  bind('[data-qstatus]',el=>{if(quickDate>todayISO())return;const a=el.dataset.qa,r={...(rec(quickDate,a)||{amount:null,note:''})};r.status=r.status===el.dataset.qstatus?'':el.dataset.qstatus;if(r.status||r.note||Number.isFinite(r.amount)||dmKeys.some(k=>Number.isFinite(r[k])))(state.logs[quickDate]??={})[a]=r;else{delete state.logs[quickDate]?.[a];if(state.logs[quickDate]&&!Object.keys(state.logs[quickDate]).length)delete state.logs[quickDate]}persist();renderAll();});
 }
 function renderQuickDesktop(){const q=$('quickPanel');q.innerHTML='<div class="quick-top"><button id="closeQuick">Ver tablero anual ↗</button></div>'+quickMarkup();$('closeQuick').onclick=()=>q.classList.remove('open');bindQuick(q)}
